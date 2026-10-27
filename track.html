@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>查詢運單 - 物流管理系統</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>查詢運單</h1>
+            <p class="subtitle">輸入運單號碼查詢物流狀態</p>
+
+            <div id="error" class="error"></div>
+
+            <div class="form-group">
+                <label>運單號碼</label>
+                <input type="text" id="tracking_no" placeholder="例如：SF202610241234">
+            </div>
+
+            <button class="btn" onclick="track()">查詢</button>
+            <a href="dashboard.html" class="link">返回首頁</a>
+
+            <div id="result" class="result-box">
+                <h3>運單詳情</h3>
+                <div class="result-row">
+                    <span>運單號</span>
+                    <span id="r_no"></span>
+                </div>
+                <div class="result-row">
+                    <span>狀態</span>
+                    <span id="r_status" class="status"></span>
+                </div>
+                <div class="result-row">
+                    <span>寄件人</span>
+                    <span id="r_sender"></span>
+                </div>
+                <div class="result-row">
+                    <span>收件人</span>
+                    <span id="r_receiver"></span>
+                </div>
+                <div class="result-row">
+                    <span>物品</span>
+                    <span id="r_item"></span>
+                </div>
+                <div class="result-row">
+                    <span>建立時間</span>
+                    <span id="r_time"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        requireLogin();
+
+        async function track() {
+            const no = document.getElementById('tracking_no').value.trim();
+            const errorBox = document.getElementById('error');
+            const resultBox = document.getElementById('result');
+
+            errorBox.style.display = 'none';
+            resultBox.style.display = 'none';
+
+            if (!no) {
+                errorBox.style.display = 'block';
+                errorBox.innerText = '請輸入運單號碼';
+                return;
+            }
+
+            const res = await API.get('api/track.php?no=' + encodeURIComponent(no));
+
+            if (res.success) {
+                const o = res.order;
+                document.getElementById('r_no').innerText = o.tracking_no;
+                document.getElementById('r_status').innerText = o.status;
+                document.getElementById('r_sender').innerText = o.sender_name + ' / ' + o.sender_phone;
+                document.getElementById('r_receiver').innerText = o.receiver_name + ' / ' + o.receiver_phone;
+                document.getElementById('r_item').innerText = o.item_desc;
+                document.getElementById('r_time').innerText = o.created_at;
+                resultBox.style.display = 'block';
+            } else {
+                errorBox.style.display = 'block';
+                errorBox.innerText = res.message || '查詢失敗';
+            }
+        }
+    </script>
+</body>
+</html>

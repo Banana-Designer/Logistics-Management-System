@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登入 - 物流管理系統</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>物流管理系統</h1>
+            <p class="subtitle">請登入您的帳號</p>
+
+            <div id="error" class="error"></div>
+
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="email" placeholder="test@test.com">
+            </div>
+            <div class="form-group">
+                <label>密碼</label>
+                <input type="password" id="password" placeholder="請輸入密碼">
+            </div>
+
+            <button class="btn" onclick="login()">登入</button>
+            <a href="register.html" class="link">還沒有帳號？立即註冊</a>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        async function login() {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const errorBox = document.getElementById('error');
+
+            if (!email || !password) {
+                errorBox.style.display = 'block';
+                errorBox.innerText = '請輸入 Email 和密碼';
+                return;
+            }
+
+            const res = await API.post('api/login.php', { email, password });
+
+            if (res.success) {
+                localStorage.setItem('user', JSON.stringify(res.user));
+                window.location.href = 'dashboard.html';
+            } else {
+                errorBox.style.display = 'block';
+                errorBox.innerText = res.message || '登入失敗';
+            }
+        }
+    </script>
+</body>
+</html>

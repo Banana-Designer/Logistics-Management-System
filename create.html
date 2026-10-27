@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>寄件 - 物流管理系統</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>建立運單</h1>
+            <p class="subtitle">請填寫寄件與收件資料</p>
+
+            <div id="error" class="error"></div>
+            <div id="success" class="success"></div>
+
+            <h3 style="margin:16px 0 12px;font-size:16px;">寄件人資料</h3>
+            <div class="form-group">
+                <label>姓名</label>
+                <input type="text" id="sender_name">
+            </div>
+            <div class="form-group">
+                <label>電話</label>
+                <input type="text" id="sender_phone">
+            </div>
+            <div class="form-group">
+                <label>地址</label>
+                <input type="text" id="sender_address">
+            </div>
+
+            <h3 style="margin:20px 0 12px;font-size:16px;">收件人資料</h3>
+            <div class="form-group">
+                <label>姓名</label>
+                <input type="text" id="receiver_name">
+            </div>
+            <div class="form-group">
+                <label>電話</label>
+                <input type="text" id="receiver_phone">
+            </div>
+            <div class="form-group">
+                <label>地址</label>
+                <input type="text" id="receiver_address">
+            </div>
+
+            <div class="form-group">
+                <label>物品描述</label>
+                <textarea id="item_desc" placeholder="例如：文件、衣服、電子產品..."></textarea>
+            </div>
+
+            <button class="btn" onclick="createOrder()">確認寄件</button>
+            <a href="dashboard.html" class="link">返回首頁</a>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        requireLogin();
+
+        async function createOrder() {
+            const user = getUser();
+            const errorBox = document.getElementById('error');
+            const successBox = document.getElementById('success');
+            errorBox.style.display = 'none';
+            successBox.style.display = 'none';
+
+            const data = {
+                user_id: user.id,
+                sender_name: document.getElementById('sender_name').value.trim(),
+                sender_phone: document.getElementById('sender_phone').value.trim(),
+                sender_address: document.getElementById('sender_address').value.trim(),
+                receiver_name: document.getElementById('receiver_name').value.trim(),
+                receiver_phone: document.getElementById('receiver_phone').value.trim(),
+                receiver_address: document.getElementById('receiver_address').value.trim(),
+                item_desc: document.getElementById('item_desc').value.trim()
+            };
+
+            // 簡單驗證
+            for (let key in data) {
+                if (!data[key] && key !== 'user_id') {
+                    errorBox.style.display = 'block';
+                    errorBox.innerText = '請填寫所有欄位';
+                    return;
+                }
+            }
+
+            const res = await API.post('api/create_order.php', data);
+
+            if (res.success) {
+                successBox.style.display = 'block';
+                successBox.innerText = `運單建立成功！運單號：${res.tracking_no}`;
+            } else {
+                errorBox.style.display = 'block';
+                errorBox.innerText = res.message || '建立失敗';
+            }
+        }
+    </script>
+</body>
+</html>

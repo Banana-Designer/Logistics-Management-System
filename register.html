@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>註冊 - 物流管理系統</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>註冊帳號</h1>
+            <p class="subtitle">建立您的物流系統帳號</p>
+
+            <div id="error" class="error"></div>
+            <div id="success" class="success"></div>
+
+            <div class="form-group">
+                <label>姓名</label>
+                <input type="text" id="name" placeholder="請輸入姓名">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="email" placeholder="請輸入 Email">
+            </div>
+            <div class="form-group">
+                <label>密碼</label>
+                <input type="password" id="password" placeholder="請輸入密碼">
+            </div>
+
+            <button class="btn" onclick="register()">註冊</button>
+            <a href="login.html" class="link">已有帳號？返回登入</a>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        async function register() {
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const errorBox = document.getElementById('error');
+            const successBox = document.getElementById('success');
+
+            errorBox.style.display = 'none';
+            successBox.style.display = 'none';
+
+            if (!name || !email || !password) {
+                errorBox.style.display = 'block';
+                errorBox.innerText = '請填寫完整資料';
+                return;
+            }
+
+            const res = await API.post('api/register.php', { name, email, password });
+
+            if (res.success) {
+                successBox.style.display = 'block';
+                successBox.innerText = '註冊成功！即將跳轉登入頁...';
+                setTimeout(() => window.location.href = 'login.html', 1500);
+            } else {
+                errorBox.style.display = 'block';
+                errorBox.innerText = res.message || '註冊失敗';
+            }
+        }
+    </script>
+</body>
+</html>
