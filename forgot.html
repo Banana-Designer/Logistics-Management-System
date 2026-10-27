@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>忘記密碼 - 物流管理系統</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .error-msg { color: #ff4d4f; font-size: 14px; margin-top: 6px; display: none; }
+        .debug-code { background: #fff7e6; color: #d46b08; padding: 10px; border-radius: 8px; margin-top: 12px; display: none; font-size: 15px; }
+        .success-msg { color: #52c41a; font-size: 14px; margin-top: 6px; display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>忘記密碼</h1>
+            <p class="subtitle">透過電郵驗證碼重設密碼</p>
+
+            <div class="form-group">
+                <label>電郵</label>
+                <input type="email" id="email" placeholder="請輸入註冊時的電郵">
+            </div>
+            <div class="form-group">
+                <label>驗證碼</label>
+                <input type="text" id="code" placeholder="請輸入驗證碼">
+                <button class="btn btn-secondary" style="margin-top:8px;" onclick="sendResetCode()">發送驗證碼</button>
+            </div>
+            <div class="form-group">
+                <label>新密碼</label>
+                <input type="password" id="password" placeholder="請輸入新密碼">
+            </div>
+            <div class="form-group">
+                <label>再次確認新密碼</label>
+                <input type="password" id="confirm" placeholder="請再次輸入新密碼">
+            </div>
+
+            <div id="debug-reset" class="debug-code"></div>
+            <div id="error" class="error-msg"></div>
+            <div id="success" class="success-msg"></div>
+
+            <button class="btn" onclick="resetPassword()">確認重設密碼</button>
+            <a href="login.html" class="link">返回登入</a>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        function showError(msg) {
+            const el = document.getElementById('error');
+            el.style.display = 'block';
+            el.innerText = msg;
+            document.getElementById('success').style.display = 'none';
+        }
+        function hideError() {
+            document.getElementById('error').style.display = 'none';
+        }
+
+        async function sendResetCode() {
+            hideError();
+            const email = document.getElementById('email').value.trim();
+            const debugBox = document.getElementById('debug-reset');
+
+            if (!email.includes('@')) {
+                showError('電郵格式錯誤');
+                return;
+            }
+
+            const res = await API.post('api/send_code.php', { email: email, type: 'reset' });
+            if (res.success) {
+                debugBox.style.display = 'block';
+                debugBox.innerText = '測試模式驗證碼：' + res.debug_code + '（48小時內有效）';
+            } else {
+                showError(res.message || '發送失敗');
+            }
+        }
+
+        async function resetPassword() {
+            hideError();
+            const email    = document.getElementById('email').value.trim();
+            const code     = document.getElementById('code').value.trim();
+            const password = document.getElementById('password').value;
+            const confirm  = document.getElementById('confirm').value;
+
+            if (!email.includes('@')) {
+                showError('電郵格式錯誤');
+                return;
+            }
+            if (!code) {
+                showError('請輸入驗證碼');
+                return;
+            }
+            if (!password || !confirm) {
+                showError('請輸入新密碼');
+                return;
+            }
+            if (password !== confirm) {
+                showError('兩次輸入不相同');
+                return;
+            }
+
+            const res = await API.post('api/reset_password.php', {
+                email, code, password, confirm
+            });
+
+            if (res.success) {
+                document.getElementById('success').style.display = 'block';
+                document.getElementById('success').innerText = '密碼重設成功！即將跳轉登入頁...';
+                setTimeout(() => window.location.href = 'login.html', 1500);
+            } else {
+                showError(res.message || '驗證碼錯誤');
+            }
+        }
+    </script>
+</body>
+</html>

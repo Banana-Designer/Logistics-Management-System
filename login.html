@@ -5,50 +5,153 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>登入 - 物流管理系統</title>
     <link rel="stylesheet" href="css/style.css">
+    <style>
+        .error-msg { color: #ff4d4f; font-size: 14px; margin-top: 6px; display: none; }
+        .tab { display: flex; margin-bottom: 20px; }
+        .tab button { flex: 1; padding: 10px; border: none; background: #f0f0f0; cursor: pointer; }
+        .tab button.active { background: #1677ff; color: white; }
+        .panel { display: none; }
+        .panel.active { display: block; }
+        .debug-code { background: #fff7e6; color: #d46b08; padding: 10px; border-radius: 8px; margin-top: 12px; display: none; font-size: 15px; }
+    </style>
 </head>
 <body>
     <div class="container">
         <div class="card">
             <h1>物流管理系統</h1>
-            <p class="subtitle">請登入您的帳號</p>
+            <p class="subtitle">請選擇登入方式</p>
 
-            <div id="error" class="error"></div>
-
-            <div class="form-group">
-                <label>Email</label>
-                <input type="email" id="email" placeholder="test@test.com">
-            </div>
-            <div class="form-group">
-                <label>密碼</label>
-                <input type="password" id="password" placeholder="請輸入密碼">
+            <div class="tab">
+                <button class="active" onclick="switchTab('password')">帳戶名 + 密碼</button>
+                <button onclick="switchTab('code')">電郵驗證碼</button>
             </div>
 
-            <button class="btn" onclick="login()">登入</button>
+            <!-- 帳戶名 + 密碼登入 -->
+            <div id="panel-password" class="panel active">
+                <div class="form-group">
+                    <label>帳戶名</label>
+                    <input type="text" id="login_username" placeholder="請輸入帳戶名">
+                </div>
+                <div class="form-group">
+                    <label>密碼</label>
+                    <input type="password" id="login_password" placeholder="請輸入密碼">
+                </div>
+                <div id="error-password" class="error-msg"></div>
+                <button class="btn" onclick="loginWithPassword()">登入</button>
+            </div>
+
+            <!-- 電郵驗證碼登入 -->
+            <div id="panel-code" class="panel">
+                <div class="form-group">
+                    <label>電郵</label>
+                    <input type="email" id="login_email" placeholder="請輸入電郵">
+                </div>
+                <div class="form-group">
+                    <label>驗證碼</label>
+                    <input type="text" id="login_code" placeholder="請輸入驗證碼">
+                    <button class="btn btn-secondary" style="margin-top:8px;" onclick="sendLoginCode()">發送驗證碼</button>
+                </div>
+                <div id="debug-login" class="debug-code"></div>
+                <div id="error-code" class="error-msg"></div>
+                <button class="btn" onclick="loginWithCode()">驗證碼登入</button>
+            </div>
+
             <a href="register.html" class="link">還沒有帳號？立即註冊</a>
+            <a href="forgot.html" class="link">忘記密碼？</a>
         </div>
     </div>
 
     <script src="js/main.js"></script>
     <script>
-        async function login() {
-            const email = document.getElementById('email').value.trim();
-            const password = document.getElementById('password').value;
-            const errorBox = document.getElementById('error');
+        function switchTab(type) {
+            document.querySelectorAll('.tab button').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            if (type === 'password') {
+                document.querySelector('.tab button:nth-child(1)').classList.add('active');
+                document.getElementById('panel-password').classList.add('active');
+            } else {
+                document.querySelector('.tab button:nth-child(2)').classList.add('active');
+                document.getElementById('panel-code').classList.add('active');
+            }
+        }
 
-            if (!email || !password) {
-                errorBox.style.display = 'block';
-                errorBox.innerText = '請輸入 Email 和密碼';
+        function showError(id, msg) {
+            const el = document.getElementById(id);
+            el.style.display = 'block';
+            el.innerText = msg;
+        }
+        function hideError(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        async function loginWithPassword() {
+            hideError('error-password');
+            const username = document.getElementById('login_username').value.trim();
+            const password = document.getElementById('login_password').value;
+
+            if (!username || !password) {
+                showError('error-password', '請輸入帳戶名和密碼');
                 return;
             }
 
-            const res = await API.post('api/login.php', { email, password });
+            const res = await API.post('api/login.php', {
+                type: 'password',
+                username: username,
+                password: password
+            });
 
             if (res.success) {
                 localStorage.setItem('user', JSON.stringify(res.user));
                 window.location.href = 'dashboard.html';
             } else {
-                errorBox.style.display = 'block';
-                errorBox.innerText = res.message || '登入失敗';
+                showError('error-password', res.message || '帳號或密碼錯誤');
+            }
+        }
+
+        async function sendLoginCode() {
+            hideError('error-code');
+            const email = document.getElementById('login_email').value.trim();
+            const debugBox = document.getElementById('debug-login');
+
+            if (!email.includes('@')) {
+                showError('error-code', '電郵格式錯誤');
+                return;
+            }
+
+            const res = await API.post('api/send_code.php', { email: email, type: 'login' });
+            if (res.success) {
+                debugBox.style.display = 'block';
+                debugBox.innerText = '測試模式驗證碼：' + res.debug_code;
+            } else {
+                showError('error-code', res.message || '發送失敗');
+            }
+        }
+
+        async function loginWithCode() {
+            hideError('error-code');
+            const email = document.getElementById('login_email').value.trim();
+            const code = document.getElementById('login_code').value.trim();
+
+            if (!email.includes('@')) {
+                showError('error-code', '電郵格式錯誤');
+                return;
+            }
+            if (!code) {
+                showError('error-code', '請輸入驗證碼');
+                return;
+            }
+
+            const res = await API.post('api/login.php', {
+                type: 'code',
+                email: email,
+                code: code
+            });
+
+            if (res.success) {
+                localStorage.setItem('user', JSON.stringify(res.user));
+                window.location.href = 'dashboard.html';
+            } else {
+                showError('error-code', res.message || '驗證碼錯誤');
             }
         }
     </script>

@@ -1,0 +1,8 @@
+Array
+(
+    [username] => test1
+    [password] => 123
+    [confirm] => 123
+    [email] => test1@test.com
+    [code] => 073943
+)

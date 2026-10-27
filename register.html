@@ -5,61 +5,111 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>註冊 - 物流管理系統</title>
     <link rel="stylesheet" href="css/style.css">
+    <style>
+        .error-msg { color: #ff4d4f; font-size: 14px; margin-top: 6px; display: none; }
+        .debug-code { background: #fff7e6; color: #d46b08; padding: 10px; border-radius: 8px; margin-top: 12px; display: none; font-size: 15px; }
+        .success-msg { color: #52c41a; font-size: 14px; margin-top: 6px; display: none; }
+    </style>
 </head>
 <body>
     <div class="container">
         <div class="card">
             <h1>註冊帳號</h1>
-            <p class="subtitle">建立您的物流系統帳號</p>
-
-            <div id="error" class="error"></div>
-            <div id="success" class="success"></div>
+            <p class="subtitle">請填寫以下資料完成註冊</p>
 
             <div class="form-group">
-                <label>姓名</label>
-                <input type="text" id="name" placeholder="請輸入姓名">
-            </div>
-            <div class="form-group">
-                <label>Email</label>
-                <input type="email" id="email" placeholder="請輸入 Email">
+                <label>帳戶名</label>
+                <input type="text" id="username" placeholder="請輸入帳戶名">
             </div>
             <div class="form-group">
                 <label>密碼</label>
                 <input type="password" id="password" placeholder="請輸入密碼">
             </div>
+            <div class="form-group">
+                <label>再次確認密碼</label>
+                <input type="password" id="confirm" placeholder="請再次輸入密碼">
+            </div>
+            <div class="form-group">
+                <label>電郵</label>
+                <input type="email" id="email" placeholder="請輸入電郵">
+            </div>
+            <div class="form-group">
+                <label>驗證碼</label>
+                <input type="text" id="code" placeholder="請輸入驗證碼">
+                <button class="btn btn-secondary" style="margin-top:8px;" onclick="sendRegisterCode()">發送驗證碼</button>
+            </div>
 
-            <button class="btn" onclick="register()">註冊</button>
+            <div id="debug-register" class="debug-code"></div>
+            <div id="error" class="error-msg"></div>
+            <div id="success" class="success-msg"></div>
+
+            <button class="btn" onclick="register()">完成註冊</button>
             <a href="login.html" class="link">已有帳號？返回登入</a>
         </div>
     </div>
 
     <script src="js/main.js"></script>
     <script>
-        async function register() {
-            const name = document.getElementById('name').value.trim();
+        function showError(msg) {
+            const el = document.getElementById('error');
+            el.style.display = 'block';
+            el.innerText = msg;
+            document.getElementById('success').style.display = 'none';
+        }
+        function hideError() {
+            document.getElementById('error').style.display = 'none';
+        }
+
+        async function sendRegisterCode() {
+            hideError();
             const email = document.getElementById('email').value.trim();
-            const password = document.getElementById('password').value;
-            const errorBox = document.getElementById('error');
-            const successBox = document.getElementById('success');
+            const debugBox = document.getElementById('debug-register');
 
-            errorBox.style.display = 'none';
-            successBox.style.display = 'none';
-
-            if (!name || !email || !password) {
-                errorBox.style.display = 'block';
-                errorBox.innerText = '請填寫完整資料';
+            if (!email.includes('@')) {
+                showError('電郵格式錯誤');
                 return;
             }
 
-            const res = await API.post('api/register.php', { name, email, password });
+            const res = await API.post('api/send_code.php', { email: email, type: 'register' });
+            if (res.success) {
+                debugBox.style.display = 'block';
+                debugBox.innerText = '測試模式驗證碼：' + res.debug_code + '（48小時內有效）';
+            } else {
+                showError(res.message || '發送失敗');
+            }
+        }
+
+        async function register() {
+            hideError();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const confirm  = document.getElementById('confirm').value;
+            const email    = document.getElementById('email').value.trim();
+            const code     = document.getElementById('code').value.trim();
+
+            if (!username || !password || !confirm || !email || !code) {
+                showError('請填寫完整資料');
+                return;
+            }
+            if (password !== confirm) {
+                showError('兩次輸入不相同');
+                return;
+            }
+            if (!email.includes('@')) {
+                showError('電郵格式錯誤');
+                return;
+            }
+
+            const res = await API.post('api/register.php', {
+                username, password, confirm, email, code
+            });
 
             if (res.success) {
-                successBox.style.display = 'block';
-                successBox.innerText = '註冊成功！即將跳轉登入頁...';
+                document.getElementById('success').style.display = 'block';
+                document.getElementById('success').innerText = '註冊成功！即將跳轉登入頁...';
                 setTimeout(() => window.location.href = 'login.html', 1500);
             } else {
-                errorBox.style.display = 'block';
-                errorBox.innerText = res.message || '註冊失敗';
+                showError(res.message || '驗證碼錯誤');
             }
         }
     </script>
