@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>帳戶資訊 - 物流管理系統</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 15px;
+        }
+        .info-row:last-child { border-bottom: none; }
+        .info-label { color: #666; }
+        .setting-item {
+            display: block;
+            padding: 14px 0;
+            border-bottom: 1px solid #eee;
+            color: #333;
+            text-decoration: none;
+            font-size: 15px;
+        }
+        .setting-item:last-child { border-bottom: none; }
+        .footer-info {
+            margin-top: 30px;
+            text-align: center;
+            color: #999;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card" style="margin-bottom: 16px;">
+            <h1>帳戶資訊</h1>
+            <div class="info-row">
+                <span class="info-label">用戶名</span>
+                <span id="info-username">-</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">ID</span>
+                <span id="info-id">-</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Email</span>
+                <span id="info-email">-</span>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 16px;">
+            <h3 style="margin-bottom: 8px; font-size: 16px;">帳戶設定</h3>
+            <a href="change_username.html" class="setting-item">1. 修改用戶名</a>
+            <a href="change_password.html" class="setting-item">2. 修改密碼</a>
+            <a href="change_email.html" class="setting-item">3. 修改電郵</a>
+        </div>
+
+        <div class="footer-info">
+            <div>語言：繁體中文</div>
+            <div id="version-text">當前載入中...</div>
+            <button class="btn btn-secondary" style="margin-top: 16px;" onclick="logout()">登出</button>
+        </div>
+
+        <a href="dashboard.html" class="link">返回首頁</a>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        requireLogin();
+        const user = getUser();
+        document.getElementById('info-username').innerText = user.username || '';
+        document.getElementById('info-id').innerText = user.id;
+        document.getElementById('info-email').innerText = user.email;
+
+        // 自動讀取版本號
+        fetch('version.txt')
+            .then(r => r.text())
+            .then(v => {
+                document.getElementById('version-text').innerText = '當前 ' + v.trim();
+            })
+            .catch(() => {
+                document.getElementById('version-text').innerText = '當前 V0.2.0';
+            });
+    </script>
+</body>
+</html>

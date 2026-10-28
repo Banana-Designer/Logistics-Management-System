@@ -17,7 +17,7 @@
         </div>
 
         <div class="card">
-            <p>歡迎使用物流管理系統</p>
+            <p style="margin-bottom: 16px;">歡迎使用物流管理系統</p>
             <div class="menu">
                 <a href="create.html" class="menu-item">
                     <span>📦</span>
@@ -27,6 +27,10 @@
                     <span>🔍</span>
                     查詢運單
                 </a>
+                <a href="account.html" class="menu-item">
+                    <span>👤</span>
+                    帳戶資訊
+                </a>
             </div>
         </div>
     </div>
@@ -35,7 +39,7 @@
     <script>
         requireLogin();
         const user = getUser();
-        document.getElementById('userName').innerText = user.name;
+        document.getElementById('userName').innerText = user.username || user.name || '';
     </script>
 </body>
 </html>

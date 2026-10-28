@@ -1,8 +1,8 @@
 Array
 (
-    [username] => test1
+    [username] => test3
     [password] => 123
     [confirm] => 123
     [email] => test1@test.com
-    [code] => 073943
+    [code] => 642469
 )

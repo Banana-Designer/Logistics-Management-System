@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>修改用戶名</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .error-msg { color: #ff4d4f; font-size: 14px; margin-top: 8px; display: none; background: #fff2f0; padding: 10px; border-radius: 8px; }
+        .success-msg { color: #52c41a; font-size: 14px; margin-top: 8px; display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>修改用戶名</h1>
+            <p class="subtitle">請輸入新的用戶名</p>
+
+            <div class="form-group">
+                <label>新用戶名</label>
+                <input type="text" id="new_username" placeholder="請輸入新用戶名">
+            </div>
+
+            <div id="error" class="error-msg"></div>
+            <div id="success" class="success-msg"></div>
+
+            <button class="btn" onclick="changeUsername()">確認修改</button>
+            <a href="dashboard.html" class="link">返回首頁</a>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        requireLogin();
+
+        function showError(msg) {
+            document.getElementById('error').style.display = 'block';
+            document.getElementById('error').innerText = msg;
+            document.getElementById('success').style.display = 'none';
+        }
+
+        async function changeUsername() {
+            const newUsername = document.getElementById('new_username').value.trim();
+            if (!newUsername) {
+                showError('請輸入新用戶名');
+                return;
+            }
+
+            const user = getUser();
+            const res = await API.post('api/change_username.php', {
+                user_id: user.id,
+                new_username: newUsername
+            });
+
+            if (res.success) {
+                // 更新 localStorage
+                user.username = newUsername;
+                localStorage.setItem('user', JSON.stringify(user));
+
+                document.getElementById('success').style.display = 'block';
+                document.getElementById('success').innerText = '用戶名修改成功！';
+                setTimeout(() => window.location.href = 'dashboard.html', 1200);
+            } else {
+                showError(res.message || '修改失敗');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>修改電郵</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .error-msg { color: #ff4d4f; font-size: 14px; margin-top: 8px; display: none; background: #fff2f0; padding: 10px; border-radius: 8px; }
+        .debug-code { background: #fff7e6; color: #d46b08; padding: 10px; border-radius: 8px; margin-top: 12px; display: none; }
+        .success-msg { color: #52c41a; font-size: 14px; margin-top: 8px; display: none; }
+        .step { display: none; }
+        .step.active { display: block; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>修改電郵</h1>
+            <p class="subtitle">需要驗證舊電郵與新電郵</p>
+
+            <!-- 步驟1：驗證舊電郵 -->
+            <div id="step1" class="step active">
+                <div class="form-group">
+                    <label>目前電郵驗證碼</label>
+                    <input type="text" id="old_code" placeholder="請輸入驗證碼">
+                    <button class="btn btn-secondary" style="margin-top:8px;" onclick="sendOldCode()">發送驗證碼到目前電郵</button>
+                </div>
+                <div id="debug-old" class="debug-code"></div>
+                <button class="btn" onclick="verifyOldCode()">下一步</button>
+            </div>
+
+            <!-- 步驟2：輸入新電郵並驗證 -->
+            <div id="step2" class="step">
+                <div class="form-group">
+                    <label>新電郵</label>
+                    <input type="email" id="new_email" placeholder="請輸入新電郵">
+                </div>
+                <div class="form-group">
+                    <label>新電郵驗證碼</label>
+                    <input type="text" id="new_code" placeholder="請輸入驗證碼">
+                    <button class="btn btn-secondary" style="margin-top:8px;" onclick="sendNewCode()">發送驗證碼到新電郵</button>
+                </div>
+                <div id="debug-new" class="debug-code"></div>
+                <button class="btn" onclick="confirmChangeEmail()">確認修改</button>
+            </div>
+
+            <div id="error" class="error-msg"></div>
+            <div id="success" class="success-msg"></div>
+
+            <a href="account.html" class="link">返回帳戶資訊</a>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        requireLogin();
+        const user = getUser();
+        let oldVerified = false;
+
+        function showError(msg) {
+            document.getElementById('error').style.display = 'block';
+            document.getElementById('error').innerText = msg;
+            document.getElementById('success').style.display = 'none';
+        }
+        function hideError() {
+            document.getElementById('error').style.display = 'none';
+        }
+
+        async function sendOldCode() {
+            hideError();
+            const res = await API.post('api/send_code.php', {
+                email: user.email,
+                type: 'reset'
+            });
+            if (res.success) {
+                document.getElementById('debug-old').style.display = 'block';
+                document.getElementById('debug-old').innerText = '測試模式驗證碼：' + res.debug_code;
+            } else {
+                showError(res.message || '發送失敗');
+            }
+        }
+
+        async function verifyOldCode() {
+            hideError();
+            const code = document.getElementById('old_code').value.trim();
+            if (!code) {
+                showError('請輸入驗證碼');
+                return;
+            }
+
+            // 先用 reset 方式驗證舊電郵的碼是否正確（不改密碼）
+            const res = await API.post('api/verify_code.php', {
+                email: user.email,
+                code: code
+            });
+
+            if (res.success) {
+                oldVerified = true;
+                document.getElementById('step1').classList.remove('active');
+                document.getElementById('step2').classList.add('active');
+            } else {
+                showError(res.message || '驗證碼錯誤');
+            }
+        }
+
+        async function sendNewCode() {
+            hideError();
+            const newEmail = document.getElementById('new_email').value.trim();
+            if (!newEmail.includes('@')) {
+                showError('電郵格式錯誤');
+                return;
+            }
+
+            const res = await API.post('api/send_code.php', {
+                email: newEmail,
+                type: 'register'   // 借用 register 檢查是否已被使用
+            });
+            if (res.success) {
+                document.getElementById('debug-new').style.display = 'block';
+                document.getElementById('debug-new').innerText = '測試模式驗證碼：' + res.debug_code;
+            } else {
+                let msg = res.message || '發送失敗';
+                if (msg.includes('已被')) msg = '此電郵已被使用';
+                showError(msg);
+            }
+        }
+
+        async function confirmChangeEmail() {
+            hideError();
+            if (!oldVerified) {
+                showError('請先完成舊電郵驗證');
+                return;
+            }
+
+            const newEmail = document.getElementById('new_email').value.trim();
+            const newCode = document.getElementById('new_code').value.trim();
+
+            if (!newEmail.includes('@')) {
+                showError('電郵格式錯誤');
+                return;
+            }
+            if (!newCode) {
+                showError('請輸入新電郵驗證碼');
+                return;
+            }
+
+            const res = await API.post('api/change_email.php', {
+                user_id: user.id,
+                old_email: user.email,
+                new_email: newEmail,
+                new_code: newCode
+            });
+
+            if (res.success) {
+                // 更新 localStorage
+                user.email = newEmail;
+                localStorage.setItem('user', JSON.stringify(user));
+
+                document.getElementById('success').style.display = 'block';
+                document.getElementById('success').innerText = '電郵修改成功！';
+                setTimeout(() => window.location.href = 'account.html', 1200);
+            } else {
+                showError(res.message || '驗證碼錯誤');
+            }
+        }
+    </script>
+</body>
+</html>
