@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>地址信息</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .error-msg { color:#ff4d4f; font-size:14px; margin-top:8px; display:none; background:#fff2f0; padding:10px; border-radius:8px; }
+        select { margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>地址信息</h1>
+
+            <div class="form-group">
+                <label>姓名</label>
+                <input type="text" id="name">
+            </div>
+
+            <div class="form-group">
+                <label>區域（三層選擇）</label>
+                <select id="region1" onchange="loadRegion2()"></select>
+                <select id="region2" onchange="loadRegion3()"></select>
+                <select id="region3"></select>
+            </div>
+
+            <div class="form-group">
+                <label>地址（街道、房號...）</label>
+                <input type="text" id="address" placeholder="例如：旺角道21號">
+            </div>
+
+            <div class="form-group">
+                <label>區號</label>
+                <select id="area_code">
+                    <option value="+852">+852（香港）</option>
+                    <option value="+853">+853（澳門）</option>
+                    <option value="+86">+86（中國大陸）</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>聯繫電話</label>
+                <input type="text" id="phone" placeholder="請輸入電話號碼">
+            </div>
+
+            <div class="form-group">
+                <label>電郵</label>
+                <input type="email" id="email">
+            </div>
+
+            <div class="form-group">
+                <label>公司名稱（選填）</label>
+                <input type="text" id="company">
+            </div>
+
+            <div id="error" class="error-msg"></div>
+
+            <button class="btn" onclick="save()">確定</button>
+            <button class="btn btn-secondary" onclick="clearForm()">清空</button>
+            <a href="address_book.html" class="link">返回地址簿</a>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        requireLogin();
+        const user = getUser();
+        const editId = new URLSearchParams(location.search).get('id');
+        let addressData = [];
+
+        // 載入 address.txt 並初始化三層選單
+        fetch('address.txt')
+            .then(r => r.text())
+            .then(text => {
+                addressData = text.trim().split('\n').map(line => {
+                    const parts = line.split('|');
+                    return { r1: parts[0], r2: parts[1], r3: parts[2] };
+                });
+
+                // 填入第一層
+                const r1List = [...new Set(addressData.map(a => a.r1))];
+                const sel1 = document.getElementById('region1');
+                sel1.innerHTML = r1List.map(v => `<option value="${v}">${v}</option>`).join('');
+                
+                loadRegion2();
+
+                if (editId) loadEdit();
+            })
+            .catch(err => {
+                document.getElementById('error').style.display = 'block';
+                document.getElementById('error').innerText = '無法載入 address.txt，請確認檔案是否存在';
+            });
+
+        function loadRegion2() {
+            const r1 = document.getElementById('region1').value;
+            const list = [...new Set(addressData.filter(a => a.r1 === r1).map(a => a.r2))];
+            const sel = document.getElementById('region2');
+            sel.innerHTML = list.map(v => `<option value="${v}">${v}</option>`).join('');
+            loadRegion3();
+        }
+
+        function loadRegion3() {
+            const r1 = document.getElementById('region1').value;
+            const r2 = document.getElementById('region2').value;
+            const list = addressData.filter(a => a.r1 === r1 && a.r2 === r2).map(a => a.r3);
+            document.getElementById('region3').innerHTML = list.map(v => `<option value="${v}">${v}</option>`).join('');
+        }
+
+        function clearForm() {
+            ['name', 'address', 'phone', 'email', 'company'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+        }
+
+        function validatePhone() {
+            const code = document.getElementById('area_code').value;
+            const phone = document.getElementById('phone').value.trim();
+            if (code === '+86' && !/^\d{11}$/.test(phone)) return '中國大陸電話須為11位數字';
+            if ((code === '+852' || code === '+853') && !/^\d{8}$/.test(phone)) return '香港/澳門電話須為8位數字';
+            return '';
+        }
+
+        async function loadEdit() {
+            const res = await API.get('api/get_addresses.php?user_id=' + user.id);
+            const item = res.list.find(a => a.id == editId);
+            if (!item) return;
+
+            document.getElementById('name').value = item.name;
+            document.getElementById('address').value = item.address;
+            document.getElementById('area_code').value = item.area_code;
+            document.getElementById('phone').value = item.phone;
+            document.getElementById('email').value = item.email || '';
+            document.getElementById('company').value = item.company || '';
+
+            // 回填區域
+            document.getElementById('region1').value = item.region1;
+            loadRegion2();
+            setTimeout(() => {
+                document.getElementById('region2').value = item.region2;
+                loadRegion3();
+                setTimeout(() => {
+                    document.getElementById('region3').value = item.region3;
+                }, 50);
+            }, 50);
+        }
+
+        async function save() {
+            const errorBox = document.getElementById('error');
+            errorBox.style.display = 'none';
+
+            const phoneErr = validatePhone();
+            if (phoneErr) {
+                errorBox.style.display = 'block';
+                errorBox.innerText = phoneErr;
+                return;
+            }
+
+            const data = {
+                user_id: user.id,
+                id: editId || 0,
+                name: document.getElementById('name').value.trim(),
+                region1: document.getElementById('region1').value,
+                region2: document.getElementById('region2').value,
+                region3: document.getElementById('region3').value,
+                address: document.getElementById('address').value.trim(),
+                area_code: document.getElementById('area_code').value,
+                phone: document.getElementById('phone').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                company: document.getElementById('company').value.trim()
+            };
+
+            if (!data.name || !data.address || !data.phone) {
+                errorBox.style.display = 'block';
+                errorBox.innerText = '請填寫姓名、地址、電話';
+                return;
+            }
+
+            const res = await API.post('api/save_address.php', data);
+            if (res.success) {
+                location.href = 'address_book.html';
+            } else {
+                errorBox.style.display = 'block';
+                errorBox.innerText = res.message || '儲存失敗';
+            }
+        }
+    </script>
+</body>
+</html>

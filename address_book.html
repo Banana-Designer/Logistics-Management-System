@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>地址簿</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .addr-card {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .addr-card .name { font-weight: 600; font-size: 16px; margin-bottom: 4px; }
+        .addr-actions { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+        .addr-actions button { width: auto; padding: 6px 12px; font-size: 13px; }
+        .default-tag { background: #e6f4ff; color: #1677ff; font-size: 12px; padding: 2px 8px; border-radius: 10px; margin-left: 8px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>地址簿</h1>
+            <button class="btn" style="width:auto;padding:8px 14px;font-size:14px;" onclick="location.href='address_form.html'">新增地址</button>
+        </div>
+
+        <div id="list"></div>
+        <a href="dashboard.html" class="link">返回首頁</a>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        requireLogin();
+        const user = getUser();
+        // 是否從寄件頁過來選地址
+        const params = new URLSearchParams(location.search);
+        const selectMode = params.get('select'); // sender / receiver
+
+        async function loadList() {
+            const res = await API.get('api/get_addresses.php?user_id=' + user.id);
+            const box = document.getElementById('list');
+            if (!res.success || res.list.length === 0) {
+                box.innerHTML = '<p style="color:#999;text-align:center;padding:40px 0;">尚未新增任何地址</p>';
+                return;
+            }
+
+            // 預設地址置頂
+            res.list.sort((a, b) => b.is_default - a.is_default);
+
+            box.innerHTML = res.list.map(item => `
+                <div class="addr-card">
+                    <div class="name">
+                        ${item.name}
+                        ${item.is_default == 1 ? '<span class="default-tag">預設</span>' : ''}
+                    </div>
+                    <div>${item.area_code} ${item.phone}</div>
+                    <div>${item.email || ''}</div>
+                    <div>${item.region1} ${item.region2} ${item.region3}</div>
+                    <div>${item.address}</div>
+                    ${item.company ? `<div>公司：${item.company}</div>` : ''}
+                    <div class="addr-actions">
+                        ${selectMode ? `<button class="btn" onclick='selectAddr(${JSON.stringify(item)})'>選擇此地址</button>` : ''}
+                        ${item.email === user.email ? `<button class="btn btn-secondary" onclick="setDefault(${item.id})">設為預設</button>` : ''}
+                        <button class="btn btn-secondary" onclick="location.href='address_form.html?id=${item.id}'">編輯</button>
+                        <button class="btn btn-secondary" onclick="delAddr(${item.id})">刪除</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectAddr(item) {
+            // 把選中的地址存到 sessionStorage，返回寄件頁
+            sessionStorage.setItem('selected_address', JSON.stringify({
+                side: selectMode,
+                data: item
+            }));
+            location.href = 'create.html';
+        }
+
+        async function setDefault(id) {
+            await API.post('api/set_default_address.php', { id, user_id: user.id });
+            loadList();
+        }
+
+        async function delAddr(id) {
+            if (!confirm('確定刪除這個地址？')) return;
+            await API.post('api/delete_address.php', { id, user_id: user.id });
+            loadList();
+        }
+
+        loadList();
+    </script>
+</body>
+</html>

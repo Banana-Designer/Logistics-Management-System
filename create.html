@@ -3,8 +3,44 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>寄件 - 物流管理系統</title>
+    <title>我要寄件 - 物流管理系統</title>
     <link rel="stylesheet" href="css/style.css">
+    <style>
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 0 12px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .section-title button {
+            width: auto;
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+        .error-msg {
+            color: #ff4d4f;
+            font-size: 14px;
+            margin-top: 12px;
+            display: none;
+            background: #fff2f0;
+            padding: 10px 12px;
+            border-radius: 8px;
+            white-space: pre-line;
+        }
+        .success-msg {
+            color: #52c41a;
+            font-size: 14px;
+            margin-top: 12px;
+            display: none;
+            background: #f6ffed;
+            padding: 10px 12px;
+            border-radius: 8px;
+        }
+        select { margin-top: 6px; }
+        .readonly { background: #f5f5f5; color: #666; }
+    </style>
 </head>
 <body>
     <div class="container">
@@ -12,35 +48,86 @@
             <h1>建立運單</h1>
             <p class="subtitle">請填寫寄件與收件資料</p>
 
-            <div id="error" class="error"></div>
-            <div id="success" class="success"></div>
+            <!-- 寄件人資料 -->
+            <div class="section-title">
+                <span>寄件人資料</span>
+                <button class="btn btn-secondary" onclick="openAddressBook('sender')">地址簿</button>
+            </div>
 
-            <h3 style="margin:16px 0 12px;font-size:16px;">寄件人資料</h3>
             <div class="form-group">
                 <label>姓名</label>
                 <input type="text" id="sender_name">
             </div>
             <div class="form-group">
-                <label>電話</label>
-                <input type="text" id="sender_phone">
+                <label>區域</label>
+                <select id="sender_region1" onchange="loadRegion('sender', 2)"></select>
+                <select id="sender_region2" onchange="loadRegion('sender', 3)"></select>
+                <select id="sender_region3"></select>
             </div>
             <div class="form-group">
-                <label>地址</label>
+                <label>地址（街道、房號...）</label>
                 <input type="text" id="sender_address">
             </div>
+            <div class="form-group">
+                <label>區號</label>
+                <select id="sender_area_code">
+                    <option value="+852">+852（香港）</option>
+                    <option value="+853">+853（澳門）</option>
+                    <option value="+86">+86（中國大陸）</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>聯繫電話</label>
+                <input type="text" id="sender_phone" placeholder="請輸入電話號碼">
+            </div>
+            <div class="form-group">
+                <label>電郵（登入電郵）</label>
+                <input type="email" id="sender_email" class="readonly" readonly>
+            </div>
+            <div class="form-group">
+                <label>公司名稱（選填）</label>
+                <input type="text" id="sender_company">
+            </div>
 
-            <h3 style="margin:20px 0 12px;font-size:16px;">收件人資料</h3>
+            <!-- 收件人資料 -->
+            <div class="section-title">
+                <span>收件人資料</span>
+                <button class="btn btn-secondary" onclick="openAddressBook('receiver')">地址簿</button>
+            </div>
+
             <div class="form-group">
                 <label>姓名</label>
                 <input type="text" id="receiver_name">
             </div>
             <div class="form-group">
-                <label>電話</label>
-                <input type="text" id="receiver_phone">
+                <label>區域</label>
+                <select id="receiver_region1" onchange="loadRegion('receiver', 2)"></select>
+                <select id="receiver_region2" onchange="loadRegion('receiver', 3)"></select>
+                <select id="receiver_region3"></select>
             </div>
             <div class="form-group">
-                <label>地址</label>
+                <label>地址（街道、房號...）</label>
                 <input type="text" id="receiver_address">
+            </div>
+            <div class="form-group">
+                <label>區號</label>
+                <select id="receiver_area_code">
+                    <option value="+852">+852（香港）</option>
+                    <option value="+853">+853（澳門）</option>
+                    <option value="+86">+86（中國大陸）</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>聯繫電話</label>
+                <input type="text" id="receiver_phone" placeholder="請輸入電話號碼">
+            </div>
+            <div class="form-group">
+                <label>電郵</label>
+                <input type="email" id="receiver_email">
+            </div>
+            <div class="form-group">
+                <label>公司名稱（選填）</label>
+                <input type="text" id="receiver_company">
             </div>
 
             <div class="form-group">
@@ -48,50 +135,244 @@
                 <textarea id="item_desc" placeholder="例如：文件、衣服、電子產品..."></textarea>
             </div>
 
+            <div id="error" class="error-msg"></div>
+            <div id="success" class="success-msg"></div>
+
             <button class="btn" onclick="createOrder()">確認寄件</button>
-            <a href="dashboard.html" class="link">返回首頁</a>
+            <a href="dashboard.html" class="link" onclick="sessionStorage.removeItem('create_form_data')">返回首頁</a>
         </div>
     </div>
 
     <script src="js/main.js"></script>
     <script>
         requireLogin();
+        const user = getUser();
+        let addressData = [];
 
-        async function createOrder() {
-            const user = getUser();
-            const errorBox = document.getElementById('error');
-            const successBox = document.getElementById('success');
-            errorBox.style.display = 'none';
-            successBox.style.display = 'none';
+        document.getElementById('sender_email').value = user.email || '';
 
-            const data = {
-                user_id: user.id,
-                sender_name: document.getElementById('sender_name').value.trim(),
-                sender_phone: document.getElementById('sender_phone').value.trim(),
-                sender_address: document.getElementById('sender_address').value.trim(),
-                receiver_name: document.getElementById('receiver_name').value.trim(),
-                receiver_phone: document.getElementById('receiver_phone').value.trim(),
-                receiver_address: document.getElementById('receiver_address').value.trim(),
-                item_desc: document.getElementById('item_desc').value.trim()
-            };
+        // 載入 address.txt
+        fetch('address.txt')
+            .then(r => r.text())
+            .then(text => {
+                addressData = text.trim().split('\n').map(line => {
+                    const p = line.split('|');
+                    return { r1: p[0], r2: p[1], r3: p[2] };
+                });
+                initRegion('sender');
+                initRegion('receiver');
 
-            // 簡單驗證
-            for (let key in data) {
-                if (!data[key] && key !== 'user_id') {
-                    errorBox.style.display = 'block';
-                    errorBox.innerText = '請填寫所有欄位';
-                    return;
-                }
+                // 先還原之前保存的表單資料
+                restoreFormData();
+                // 再套用從地址簿選回來的資料
+                fillFromAddressBook();
+            });
+
+        function initRegion(side) {
+            const r1List = [...new Set(addressData.map(a => a.r1))];
+            document.getElementById(side + '_region1').innerHTML =
+                r1List.map(v => `<option value="${v}">${v}</option>`).join('');
+            loadRegion(side, 2);
+        }
+
+        function loadRegion(side, level) {
+            if (level === 2) {
+                const r1 = document.getElementById(side + '_region1').value;
+                const list = [...new Set(addressData.filter(a => a.r1 === r1).map(a => a.r2))];
+                document.getElementById(side + '_region2').innerHTML =
+                    list.map(v => `<option value="${v}">${v}</option>`).join('');
+                loadRegion(side, 3);
+            } else if (level === 3) {
+                const r1 = document.getElementById(side + '_region1').value;
+                const r2 = document.getElementById(side + '_region2').value;
+                const list = addressData.filter(a => a.r1 === r1 && a.r2 === r2).map(a => a.r3);
+                document.getElementById(side + '_region3').innerHTML =
+                    list.map(v => `<option value="${v}">${v}</option>`).join('');
+            }
+        }
+
+        // 保存目前表單所有資料
+        function saveFormData() {
+            const fields = [
+                'sender_name','sender_address','sender_area_code','sender_phone','sender_company',
+                'sender_region1','sender_region2','sender_region3',
+                'receiver_name','receiver_address','receiver_area_code','receiver_phone','receiver_email','receiver_company',
+                'receiver_region1','receiver_region2','receiver_region3',
+                'item_desc'
+            ];
+            const data = {};
+            fields.forEach(id => data[id] = document.getElementById(id).value);
+            sessionStorage.setItem('create_form_data', JSON.stringify(data));
+        }
+
+        // 還原表單資料
+        function restoreFormData() {
+            const raw = sessionStorage.getItem('create_form_data');
+            if (!raw) return;
+            const data = JSON.parse(raw);
+
+            Object.keys(data).forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = data[id];
+            });
+
+            // 重新觸發區域連動
+            loadRegion('sender', 2);
+            setTimeout(() => {
+                document.getElementById('sender_region2').value = data.sender_region2 || '';
+                loadRegion('sender', 3);
+                setTimeout(() => {
+                    document.getElementById('sender_region3').value = data.sender_region3 || '';
+                }, 30);
+            }, 30);
+
+            loadRegion('receiver', 2);
+            setTimeout(() => {
+                document.getElementById('receiver_region2').value = data.receiver_region2 || '';
+                loadRegion('receiver', 3);
+                setTimeout(() => {
+                    document.getElementById('receiver_region3').value = data.receiver_region3 || '';
+                }, 30);
+            }, 30);
+        }
+
+        // 開啟地址簿前先保存表單
+        function openAddressBook(side) {
+            saveFormData();
+            location.href = 'address_book.html?select=' + side;
+        }
+
+        // 從地址簿返回時填入
+        function fillFromAddressBook() {
+            const raw = sessionStorage.getItem('selected_address');
+            if (!raw) return;
+            sessionStorage.removeItem('selected_address');
+
+            const { side, data } = JSON.parse(raw);
+
+            document.getElementById(side + '_name').value = data.name || '';
+            document.getElementById(side + '_address').value = data.address || '';
+            document.getElementById(side + '_area_code').value = data.area_code || '+852';
+            document.getElementById(side + '_phone').value = data.phone || '';
+            document.getElementById(side + '_company').value = data.company || '';
+
+            if (side === 'receiver') {
+                document.getElementById('receiver_email').value = data.email || '';
             }
 
-            const res = await API.post('api/create_order.php', data);
+            document.getElementById(side + '_region1').value = data.region1;
+            loadRegion(side, 2);
+            setTimeout(() => {
+                document.getElementById(side + '_region2').value = data.region2;
+                loadRegion(side, 3);
+                setTimeout(() => {
+                    document.getElementById(side + '_region3').value = data.region3;
+                }, 40);
+            }, 40);
+
+            // 填完後再保存一次，避免被清掉
+            saveFormData();
+        }
+
+        function validatePhone(code, phone) {
+            if (code === '+86' && !/^\d{11}$/.test(phone)) return '中國大陸電話須為11位數字';
+            if ((code === '+852' || code === '+853') && !/^\d{8}$/.test(phone)) return '香港/澳門電話須為8位數字';
+            return '';
+        }
+
+        function showError(msg) {
+            const el = document.getElementById('error');
+            el.style.display = 'block';
+            el.innerText = msg;
+            document.getElementById('success').style.display = 'none';
+        }
+
+        async function createOrder() {
+            document.getElementById('error').style.display = 'none';
+
+            const sender = {
+                name: document.getElementById('sender_name').value.trim(),
+                region1: document.getElementById('sender_region1').value,
+                region2: document.getElementById('sender_region2').value,
+                region3: document.getElementById('sender_region3').value,
+                address: document.getElementById('sender_address').value.trim(),
+                area_code: document.getElementById('sender_area_code').value,
+                phone: document.getElementById('sender_phone').value.trim(),
+                email: document.getElementById('sender_email').value.trim(),
+                company: document.getElementById('sender_company').value.trim()
+            };
+
+            const receiver = {
+                name: document.getElementById('receiver_name').value.trim(),
+                region1: document.getElementById('receiver_region1').value,
+                region2: document.getElementById('receiver_region2').value,
+                region3: document.getElementById('receiver_region3').value,
+                address: document.getElementById('receiver_address').value.trim(),
+                area_code: document.getElementById('receiver_area_code').value,
+                phone: document.getElementById('receiver_phone').value.trim(),
+                email: document.getElementById('receiver_email').value.trim(),
+                company: document.getElementById('receiver_company').value.trim()
+            };
+
+            const item_desc = document.getElementById('item_desc').value.trim();
+
+            if (!sender.name || !sender.address || !sender.phone ||
+                !receiver.name || !receiver.address || !receiver.phone || !item_desc) {
+                showError('請填寫所有必填資料（姓名、地址、電話、物品描述）');
+                return;
+            }
+
+            let phoneErr = validatePhone(sender.area_code, sender.phone);
+            if (phoneErr) { showError('寄件人電話：' + phoneErr); return; }
+            phoneErr = validatePhone(receiver.area_code, receiver.phone);
+            if (phoneErr) { showError('收件人電話：' + phoneErr); return; }
+
+            if (!receiver.email || !receiver.email.includes('@')) {
+                showError('請填寫收件人電郵');
+                return;
+            }
+
+            // 檢查收件人是否允許接收（黑名單 + 寄件保護，以收件人為準）
+            const canRes = await API.post('api/check_can_receive.php', {
+                sender_email: sender.email,
+                receiver_email: receiver.email
+            });
+
+            if (!canRes.success) {
+                showError(canRes.message || '對方拒絕接收');
+                return;
+            }
+
+            // 通過所有檢查，建立運單
+            const payload = {
+                user_id: user.id,
+                sender_name: sender.name,
+                sender_phone: sender.area_code + ' ' + sender.phone,
+                sender_address: `${sender.region1} ${sender.region2} ${sender.region3} ${sender.address}`,
+                sender_email: sender.email,
+                sender_area_code: sender.area_code,
+                sender_region: `${sender.region1} ${sender.region2} ${sender.region3}`,
+                sender_company: sender.company,
+
+                receiver_name: receiver.name,
+                receiver_phone: receiver.area_code + ' ' + receiver.phone,
+                receiver_address: `${receiver.region1} ${receiver.region2} ${receiver.region3} ${receiver.address}`,
+                receiver_email: receiver.email,
+                receiver_area_code: receiver.area_code,
+                receiver_region: `${receiver.region1} ${receiver.region2} ${receiver.region3}`,
+                receiver_company: receiver.company,
+
+                item_desc: item_desc
+            };
+
+            const res = await API.post('api/create_order.php', payload);
 
             if (res.success) {
-                successBox.style.display = 'block';
-                successBox.innerText = `運單建立成功！運單號：${res.tracking_no}`;
+                sessionStorage.removeItem('create_form_data');
+                document.getElementById('success').style.display = 'block';
+                document.getElementById('success').innerText = `運單建立成功！運單號：${res.tracking_no}`;
             } else {
-                errorBox.style.display = 'block';
-                errorBox.innerText = res.message || '建立失敗';
+                showError(res.message || '建立失敗');
             }
         }
     </script>

@@ -19,18 +19,11 @@
         <div class="card">
             <p style="margin-bottom: 16px;">歡迎使用物流管理系統</p>
             <div class="menu">
-                <a href="create.html" class="menu-item">
-                    <span>📦</span>
-                    我要寄件
-                </a>
-                <a href="track.html" class="menu-item">
-                    <span>🔍</span>
-                    查詢運單
-                </a>
-                <a href="account.html" class="menu-item">
-                    <span>👤</span>
-                    帳戶資訊
-                </a>
+                <a href="create.html" class="menu-item"><span>📦</span>我要寄件</a>
+                <a href="track.html" class="menu-item"><span>🔍</span>查詢運單</a>
+                <a href="address_book.html" class="menu-item"><span>📍</span>地址簿</a>
+                <a href="email_book.html" class="menu-item"><span>📧</span>電郵簿</a>
+                <a href="account.html" class="menu-item"><span>👤</span>帳戶資訊</a>
             </div>
         </div>
     </div>
@@ -39,7 +32,7 @@
     <script>
         requireLogin();
         const user = getUser();
-        document.getElementById('userName').innerText = user.username || user.name || '';
+        document.getElementById('userName').innerText = user.username || '';
     </script>
 </body>
 </html>

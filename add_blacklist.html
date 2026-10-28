@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新增黑名單</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .error-msg { color:#ff4d4f; font-size:14px; margin-top:8px; display:none; background:#fff2f0; padding:10px; border-radius:8px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>新增黑名單</h1>
+            <div class="form-group">
+                <label>電郵</label>
+                <input type="email" id="email" placeholder="請輸入要加入黑名單的電郵">
+            </div>
+            <div id="error" class="error-msg"></div>
+            <button class="btn" onclick="addBlack()">確定新增</button>
+            <a href="email_book.html" class="link">返回電郵簿</a>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        requireLogin();
+        const user = getUser();
+
+        async function addBlack() {
+            const email = document.getElementById('email').value.trim();
+            const errorBox = document.getElementById('error');
+            errorBox.style.display = 'none';
+
+            if (!email.includes('@')) {
+                errorBox.style.display = 'block';
+                errorBox.innerText = '電郵格式錯誤';
+                return;
+            }
+
+            const res = await API.post('api/add_blacklist.php', {
+                user_id: user.id,
+                email: email
+            });
+
+            if (res.success) {
+                location.href = 'email_book.html';
+            } else {
+                errorBox.style.display = 'block';
+                errorBox.innerText = res.message || '新增失敗';
+            }
+        }
+    </script>
+</body>
+</html>
