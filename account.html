@@ -76,7 +76,7 @@
         document.getElementById('info-email').innerText = user.email;
 
         // 自動讀取版本號
-        fetch('version.txt')
+        fetch('version.txt?t=' + Date.now())
             .then(r => r.text())
             .then(v => {
                 document.getElementById('version-text').innerText = '當前 ' + v.trim();

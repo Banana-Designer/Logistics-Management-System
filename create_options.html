@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>運送選項與計費</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .layout { display: flex; gap: 20px; flex-wrap: wrap; }
+        .left { flex: 1.2; min-width: 300px; }
+        .right { flex: 1; min-width: 280px; }
+        .card-block { background: #fff; border-radius: 12px; padding: 18px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin-bottom: 16px; }
+        .tab { display: flex; margin-bottom: 14px; border-radius: 8px; overflow: hidden; }
+        .tab button { flex: 1; padding: 11px; border: none; background: #f0f0f0; cursor: pointer; font-size: 15px; }
+        .tab button.active { background: #1677ff; color: #fff; }
+        .desc-box { background: #f9f9f9; border-radius: 8px; padding: 12px; font-size: 13px; color: #555; line-height: 1.7; margin-bottom: 14px; }
+        .sub-options { margin-top: 10px; padding: 12px; background: #f9f9f9; border-radius: 8px; display: none; }
+        .sub-options.show { display: block; }
+        .point-list label { display: block; margin: 8px 0; font-weight: normal; }
+        .info-line { font-size: 14px; line-height: 1.7; color: #333; margin-bottom: 4px; }
+        .info-label { color: #888; }
+        .bill-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+        .bill-table th, .bill-table td { padding: 8px 4px; border-bottom: 1px solid #eee; }
+        .bill-table th { text-align: left; color: #666; font-weight: 500; }
+        .bill-table td:nth-child(2) { text-align: center; }
+        .bill-table td:nth-child(3) { text-align: right; }
+        .bill-total { text-align: right; font-size: 18px; font-weight: 700; color: #1677ff; margin-top: 10px; }
+        .error-msg { color: #ff4d4f; font-size: 14px; margin-top: 12px; display: none; background: #fff2f0; padding: 10px; border-radius: 8px; }
+        .radio-row { display: flex; gap: 16px; margin-top: 6px; flex-wrap: wrap; }
+        .radio-row label { font-weight: normal; display: flex; align-items: center; gap: 6px; }
+        @media (max-width: 800px) { .layout { flex-direction: column; } }
+    </style>
+</head>
+<body>
+    <div class="container" style="max-width: 1000px;">
+        <h1 style="margin-bottom:6px;">運送選項</h1>
+        <p class="subtitle" style="margin-bottom:18px;">第二步：選擇運送方式與確認費用</p>
+
+        <div class="layout">
+            <!-- 左欄：選項 -->
+            <div class="left">
+                <div class="card-block">
+                    <div class="tab">
+                        <button class="active" id="tab-express" onclick="switchType('express')">快遞</button>
+                        <button id="tab-cold" onclick="switchType('cold')">冷運</button>
+                    </div>
+                    <div id="desc-express" class="desc-box">
+                        首重（首1kg，不足1kg算1kg）：基礎運費 港幣 $30<br>
+                        續重（每 0.5kg）：每增加 0.5kg 加收 港幣 $6<br>
+                        若為易碎品，加收 2% 費用（小數點後兩位）
+                    </div>
+                    <div id="desc-cold" class="desc-box" style="display:none;">
+                        首重（首5kg，不足5kg算5kg）：基礎運費 港幣 $30<br>
+                        續重（每 5kg）：每增加 5kg 加收 港幣 $15<br>
+                        若為易碎品，加收 2% 費用（小數點後兩位）
+                    </div>
+
+                    <div class="form-group">
+                        <label>重量（kg）</label>
+                        <input type="number" id="weight" value="1" min="0.1" step="0.1" oninput="calcFee()">
+                    </div>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="is_fragile" onchange="calcFee()"> 易碎品（+2%）</label>
+                    </div>
+
+                    <div class="form-group">
+                        <label>寄件方式</label>
+                        <div class="radio-row">
+                            <label><input type="radio" name="sender_method" value="pickup" checked onchange="onSenderMethod()"> 上門取件</label>
+                            <label id="selfSendWrap"><input type="radio" name="sender_method" value="self" onchange="onSenderMethod()"> 自寄</label>
+                        </div>
+                        <div id="sender_pickup_opt" class="sub-options show">
+                            <label>上門時間</label>
+                            <select id="sender_time_slot">
+                                <option value="越快越好">越快越好</option>
+                                <option value="09:00-13:00">09:00-13:00</option>
+                                <option value="13:00-17:00">13:00-17:00</option>
+                            </select>
+                        </div>
+                        <div id="sender_self_opt" class="sub-options">
+                            <div class="point-list">
+                                <label><input type="radio" name="sender_point" value="7-11便利店 (朗豪坊)"> 7-11便利店 (朗豪坊)</label>
+                                <label><input type="radio" name="sender_point" value="7-11便利店 (柯士甸站店)"> 7-11便利店 (柯士甸站店)</label>
+                                <label><input type="radio" name="sender_point" value="7-11便利店 (旺角道21號店)"> 7-11便利店 (旺角道21號店)</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>收件方式</label>
+                        <div class="radio-row">
+                            <label><input type="radio" name="receiver_method" value="delivery" checked onchange="onReceiverMethod()"> 上門派件</label>
+                            <label id="selfRecvWrap"><input type="radio" name="receiver_method" value="self" onchange="onReceiverMethod()"> 自取</label>
+                        </div>
+                        <div id="receiver_delivery_opt" class="sub-options show">
+                            <label>上門時間</label>
+                            <select id="receiver_time_slot">
+                                <option value="越快越好">越快越好</option>
+                                <option value="09:00-13:00">09:00-13:00</option>
+                                <option value="13:00-17:00">13:00-17:00</option>
+                            </select>
+                        </div>
+                        <div id="receiver_self_opt" class="sub-options">
+                            <div class="point-list">
+                                <label><input type="radio" name="receiver_point" value="7-11便利店 (朗豪坊)"> 7-11便利店 (朗豪坊)</label>
+                                <label><input type="radio" name="receiver_point" value="7-11便利店 (柯士甸站店)"> 7-11便利店 (柯士甸站店)</label>
+                                <label><input type="radio" name="receiver_point" value="7-11便利店 (旺角道21號店)"> 7-11便利店 (旺角道21號店)</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>物品描述</label>
+                        <textarea id="item_desc" placeholder="例如：文件、衣服..."></textarea>
+                    </div>
+                </div>
+
+                <div id="error" class="error-msg"></div>
+                <button class="btn" onclick="goPayment()">確認並前往支付</button>
+                <a href="create.html" class="link">返回修改地址</a>
+            </div>
+
+            <!-- 右欄：資料摘要 + 費用 -->
+            <div class="right">
+                <div class="card-block">
+                    <h3 style="font-size:15px;margin-bottom:10px;">寄件人資料</h3>
+                    <div class="info-line"><span class="info-label">姓名：</span><span id="sum_s_name">-</span></div>
+                    <div class="info-line"><span class="info-label">區域：</span><span id="sum_s_region">-</span></div>
+                    <div class="info-line"><span class="info-label">地址：</span><span id="sum_s_address">-</span></div>
+                    <div class="info-line"><span class="info-label">電話：</span><span id="sum_s_phone">-</span></div>
+                    <div class="info-line"><span class="info-label">電郵：</span><span id="sum_s_email">-</span></div>
+                    <div class="info-line"><span class="info-label">公司：</span><span id="sum_s_company">-</span></div>
+                </div>
+                <div class="card-block">
+                    <h3 style="font-size:15px;margin-bottom:10px;">收件人資料</h3>
+                    <div class="info-line"><span class="info-label">姓名：</span><span id="sum_r_name">-</span></div>
+                    <div class="info-line"><span class="info-label">區域：</span><span id="sum_r_region">-</span></div>
+                    <div class="info-line"><span class="info-label">地址：</span><span id="sum_r_address">-</span></div>
+                    <div class="info-line"><span class="info-label">電話：</span><span id="sum_r_phone">-</span></div>
+                    <div class="info-line"><span class="info-label">電郵：</span><span id="sum_r_email">-</span></div>
+                    <div class="info-line"><span class="info-label">公司：</span><span id="sum_r_company">-</span></div>
+                </div>
+                <div class="card-block">
+                    <h3 style="font-size:15px;margin-bottom:8px;">費用明細</h3>
+                    <div style="font-size:13px;color:#666;margin-bottom:6px;">
+                        運送類型：<span id="bill_type">快遞</span>　重量：<span id="bill_weight">1</span>kg　易碎品：<span id="bill_fragile">否</span>
+                    </div>
+                    <table class="bill-table">
+                        <thead><tr><th>項目</th><th>數量</th><th>單價</th></tr></thead>
+                        <tbody id="bill_body"></tbody>
+                    </table>
+                    <div class="bill-total">合計 HK$ <span id="bill_total">30.00</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        requireLogin();
+        const user = getUser();
+        let shippingType = 'express';
+        const addrRaw = sessionStorage.getItem('create_form_data');
+        if (!addrRaw) location.href = 'create.html';
+        const addr = JSON.parse(addrRaw);
+
+        // 填右側摘要
+        document.getElementById('sum_s_name').innerText = addr.sender_name || '-';
+        document.getElementById('sum_s_region').innerText = `${addr.sender_region1||''} ${addr.sender_region2||''} ${addr.sender_region3||''}`;
+        document.getElementById('sum_s_address').innerText = addr.sender_address || '-';
+        document.getElementById('sum_s_phone').innerText = `${addr.sender_area_code||''} ${addr.sender_phone||''}`;
+        document.getElementById('sum_s_email').innerText = addr.sender_email || '-';
+        document.getElementById('sum_s_company').innerText = addr.sender_company || '-';
+        document.getElementById('sum_r_name').innerText = addr.receiver_name || '-';
+        document.getElementById('sum_r_region').innerText = `${addr.receiver_region1||''} ${addr.receiver_region2||''} ${addr.receiver_region3||''}`;
+        document.getElementById('sum_r_address').innerText = addr.receiver_address || '-';
+        document.getElementById('sum_r_phone').innerText = `${addr.receiver_area_code||''} ${addr.receiver_phone||''}`;
+        document.getElementById('sum_r_email').innerText = addr.receiver_email || '-';
+        document.getElementById('sum_r_company').innerText = addr.receiver_company || '-';
+
+        function switchType(type) {
+            shippingType = type;
+            document.getElementById('tab-express').classList.toggle('active', type === 'express');
+            document.getElementById('tab-cold').classList.toggle('active', type === 'cold');
+            document.getElementById('desc-express').style.display = type === 'express' ? 'block' : 'none';
+            document.getElementById('desc-cold').style.display = type === 'cold' ? 'block' : 'none';
+            document.getElementById('selfSendWrap').style.display = type === 'cold' ? 'none' : 'inline-flex';
+            document.getElementById('selfRecvWrap').style.display = type === 'cold' ? 'none' : 'inline-flex';
+            if (type === 'cold') {
+                document.querySelector('input[name="sender_method"][value="pickup"]').checked = true;
+                document.querySelector('input[name="receiver_method"][value="delivery"]').checked = true;
+                onSenderMethod(); onReceiverMethod();
+            }
+            calcFee();
+        }
+        function onSenderMethod() {
+            const m = document.querySelector('input[name="sender_method"]:checked').value;
+            document.getElementById('sender_pickup_opt').classList.toggle('show', m === 'pickup');
+            document.getElementById('sender_self_opt').classList.toggle('show', m === 'self');
+        }
+        function onReceiverMethod() {
+            const m = document.querySelector('input[name="receiver_method"]:checked').value;
+            document.getElementById('receiver_delivery_opt').classList.toggle('show', m === 'delivery');
+            document.getElementById('receiver_self_opt').classList.toggle('show', m === 'self');
+        }
+
+        function calcFee() {
+            const weight = parseFloat(document.getElementById('weight').value) || 0;
+            const fragile = document.getElementById('is_fragile').checked;
+            let rows = [], total = 0;
+            if (shippingType === 'express') {
+                const w = Math.max(weight, 1);
+                rows.push({ name: '首重', qty: 1, price: 30 }); total += 30;
+                if (w > 1) { const extra = Math.ceil((w - 1) / 0.5); rows.push({ name: '續重', qty: extra, price: 6 }); total += extra * 6; }
+            } else {
+                const w = Math.max(weight, 5);
+                rows.push({ name: '首重', qty: 1, price: 30 }); total += 30;
+                if (w > 5) { const extra = Math.ceil((w - 5) / 5); rows.push({ name: '續重', qty: extra, price: 15 }); total += extra * 15; }
+            }
+            if (fragile) {
+                const add = Math.round(total * 0.02 * 100) / 100;
+                rows.push({ name: '易碎品', qty: 1, price: add });
+                total = Math.round((total + add) * 100) / 100;
+            }
+            document.getElementById('bill_type').innerText = shippingType === 'express' ? '快遞' : '冷運';
+            document.getElementById('bill_weight').innerText = weight;
+            document.getElementById('bill_fragile').innerText = fragile ? '是（+2%）' : '否';
+            document.getElementById('bill_body').innerHTML = rows.map(r =>
+                `<tr><td>${r.name}</td><td>${r.qty}</td><td>${Number(r.price).toFixed(2)}</td></tr>`).join('');
+            document.getElementById('bill_total').innerText = total.toFixed(2);
+            return total;
+        }
+        calcFee();
+
+        async function goPayment() {
+            const errBox = document.getElementById('error');
+            errBox.style.display = 'none';
+            const weight = parseFloat(document.getElementById('weight').value) || 1;
+            const is_fragile = document.getElementById('is_fragile').checked ? 1 : 0;
+            const item_desc = document.getElementById('item_desc').value.trim();
+            const sender_method = document.querySelector('input[name="sender_method"]:checked').value;
+            const receiver_method = document.querySelector('input[name="receiver_method"]:checked').value;
+            if (!item_desc) { errBox.style.display = 'block'; errBox.innerText = '請填寫物品描述'; return; }
+
+            let sender_point = '', sender_time_slot = '';
+            if (sender_method === 'self') {
+                const p = document.querySelector('input[name="sender_point"]:checked');
+                if (!p) { errBox.style.display = 'block'; errBox.innerText = '請選擇自寄點'; return; }
+                sender_point = p.value;
+            } else sender_time_slot = document.getElementById('sender_time_slot').value;
+
+            let receiver_point = '', receiver_time_slot = '';
+            if (receiver_method === 'self') {
+                const p = document.querySelector('input[name="receiver_point"]:checked');
+                if (!p) { errBox.style.display = 'block'; errBox.innerText = '請選擇自取點'; return; }
+                receiver_point = p.value;
+            } else receiver_time_slot = document.getElementById('receiver_time_slot').value;
+
+            const canRes = await API.post('api/check_can_receive.php', {
+                sender_email: addr.sender_email,
+                receiver_email: addr.receiver_email
+            });
+            if (!canRes.success) { errBox.style.display = 'block'; errBox.innerText = canRes.message || '對方拒絕接收'; return; }
+
+            const total_fee = calcFee();
+            const orderData = {
+                user_id: user.id,
+                sender_name: addr.sender_name,
+                sender_phone: addr.sender_area_code + ' ' + addr.sender_phone,
+                sender_address: `${addr.sender_region1} ${addr.sender_region2} ${addr.sender_region3} ${addr.sender_address}`,
+                sender_email: addr.sender_email,
+                sender_area_code: addr.sender_area_code,
+                sender_region: `${addr.sender_region1} ${addr.sender_region2} ${addr.sender_region3}`,
+                sender_company: addr.sender_company,
+                receiver_name: addr.receiver_name,
+                receiver_phone: addr.receiver_area_code + ' ' + addr.receiver_phone,
+                receiver_address: `${addr.receiver_region1} ${addr.receiver_region2} ${addr.receiver_region3} ${addr.receiver_address}`,
+                receiver_email: addr.receiver_email,
+                receiver_area_code: addr.receiver_area_code,
+                receiver_region: `${addr.receiver_region1} ${addr.receiver_region2} ${addr.receiver_region3}`,
+                receiver_company: addr.receiver_company,
+                item_desc, shipping_type: shippingType, is_fragile,
+                sender_method, sender_time_slot, sender_point,
+                receiver_method, sp_receiver_time_slot: receiver_time_slot, receiver_point,
+                receiver_time_slot, weight, total_fee
+            };
+            // fix typo key
+            orderData.receiver_time_slot = receiver_time_slot;
+            delete orderData.sp_receiver_time_slot;
+
+            sessionStorage.setItem('pending_order', JSON.stringify(orderData));
+            location.href = 'payment.html';
+        }
+    </script>
+</body>
+</html>

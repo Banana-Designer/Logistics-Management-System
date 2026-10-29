@@ -3,89 +3,102 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>查詢運單 - 物流管理系統</title>
+    <title>查詢運單</title>
     <link rel="stylesheet" href="css/style.css">
+    <style>
+        .tab { display: flex; margin: 16px 0; border-radius: 8px; overflow: hidden; }
+        .tab button { flex: 1; padding: 11px; border: none; background: #f0f0f0; cursor: pointer; }
+        .tab button.active { background: #1677ff; color: #fff; }
+        .order-card { background: #f9f9f9; border-radius: 10px; padding: 14px; margin-bottom: 12px; font-size: 14px; line-height: 1.65; }
+        .status { display: inline-block; background: #e6f4ff; color: #1677ff; padding: 2px 10px; border-radius: 20px; font-size: 12px; }
+        .detail-box { background: #fff; border: 1px solid #eee; border-radius: 10px; padding: 16px; margin-top: 12px; display: none; }
+    </style>
 </head>
 <body>
     <div class="container">
-        <div class="card">
+        <div class="header">
             <h1>查詢運單</h1>
-            <p class="subtitle">輸入運單號碼查詢物流狀態</p>
+                <div class="user-info">
+                    <a href="dashboard.html" class="btn btn-secondary" style="width:auto;padding:6px 12px;font-size:13px;text-decoration:none;">返回首頁</a>
+                </div>
+        </div>
+        <p class="subtitle">僅顯示與您相關的運單</p>
 
-            <div id="error" class="error"></div>
-
+        <div class="card" style="margin-bottom:16px;">
             <div class="form-group">
                 <label>運單號碼</label>
-                <input type="text" id="tracking_no" placeholder="例如：SF202610241234">
+                <input type="text" id="tracking_no" placeholder="輸入運單號查詢單一快件">
             </div>
-
-            <button class="btn" onclick="track()">查詢</button>
-            <a href="dashboard.html" class="link">返回首頁</a>
-
-            <div id="result" class="result-box">
-                <h3>運單詳情</h3>
-                <div class="result-row">
-                    <span>運單號</span>
-                    <span id="r_no"></span>
-                </div>
-                <div class="result-row">
-                    <span>狀態</span>
-                    <span id="r_status" class="status"></span>
-                </div>
-                <div class="result-row">
-                    <span>寄件人</span>
-                    <span id="r_sender"></span>
-                </div>
-                <div class="result-row">
-                    <span>收件人</span>
-                    <span id="r_receiver"></span>
-                </div>
-                <div class="result-row">
-                    <span>物品</span>
-                    <span id="r_item"></span>
-                </div>
-                <div class="result-row">
-                    <span>建立時間</span>
-                    <span id="r_time"></span>
-                </div>
-            </div>
+            <button class="btn" onclick="searchOne()">查詢此運單</button>
+            <div id="oneResult" class="detail-box"></div>
         </div>
+
+        <div class="tab">
+            <button class="active" id="tab-send" onclick="switchTab('send')">查寄件</button>
+            <button id="tab-recv" onclick="switchTab('recv')">查收件</button>
+        </div>
+        <div id="list"></div>
+        <a href="dashboard.html" class="link">返回首頁</a>
     </div>
 
     <script src="js/main.js"></script>
     <script>
         requireLogin();
+        const user = getUser();
+        let mode = 'send';
 
-        async function track() {
+        function switchTab(m) {
+            mode = m;
+            document.getElementById('tab-send').classList.toggle('active', m === 'send');
+            document.getElementById('tab-recv').classList.toggle('active', m === 'recv');
+            loadList();
+        }
+
+        function renderDetail(o) {
+            return `
+                <div><strong>${o.tracking_no}</strong> <span class="status">${o.status}</span></div>
+                <div style="margin-top:10px;"><strong>寄件人</strong><br>
+                    ${o.sender_name}<br>${o.sender_region || ''} ${o.sender_address}<br>
+                    ${o.sender_phone}　${o.sender_email || ''}<br>${o.sender_company ? '公司：'+o.sender_company : ''}
+                </div>
+                <div style="margin-top:10px;"><strong>收件人</strong><br>
+                    ${o.receiver_name}<br>${o.receiver_region || ''} ${o.receiver_address}<br>
+                    ${o.receiver_phone}　${o.receiver_email || ''}<br>${o.receiver_company ? '公司：'+o.receiver_company : ''}
+                </div>
+                <div style="margin-top:10px;">物品：${o.item_desc}　${o.shipping_type === 'cold' ? '冷運' : '快遞'}</div>
+                <div>建立時間：${o.created_at}</div>
+            `;
+        }
+
+        async function searchOne() {
             const no = document.getElementById('tracking_no').value.trim();
-            const errorBox = document.getElementById('error');
-            const resultBox = document.getElementById('result');
-
-            errorBox.style.display = 'none';
-            resultBox.style.display = 'none';
-
-            if (!no) {
-                errorBox.style.display = 'block';
-                errorBox.innerText = '請輸入運單號碼';
-                return;
-            }
-
-            const res = await API.get('api/track.php?no=' + encodeURIComponent(no));
-
-            if (res.success) {
-                const o = res.order;
-                document.getElementById('r_no').innerText = o.tracking_no;
-                document.getElementById('r_status').innerText = o.status;
-                document.getElementById('r_sender').innerText = o.sender_name + ' / ' + o.sender_phone;
-                document.getElementById('r_receiver').innerText = o.receiver_name + ' / ' + o.receiver_phone;
-                document.getElementById('r_item').innerText = o.item_desc;
-                document.getElementById('r_time').innerText = o.created_at;
-                resultBox.style.display = 'block';
+            const box = document.getElementById('oneResult');
+            box.style.display = 'none';
+            if (!no) return;
+            const res = await API.get('api/my_orders.php?email=' + encodeURIComponent(user.email) + '&no=' + encodeURIComponent(no));
+            if (res.success && res.list.length) {
+                box.style.display = 'block';
+                box.innerHTML = renderDetail(res.list[0]);
             } else {
-                errorBox.style.display = 'block';
-                errorBox.innerText = res.message || '查詢失敗';
+                box.style.display = 'block';
+                box.innerHTML = '<span style="color:#ff4d4f;">查無與此帳戶相關的運單</span>';
             }
         }
+
+        async function loadList() {
+            const res = await API.get('api/my_orders.php?email=' + encodeURIComponent(user.email) + '&type=' + mode);
+            const box = document.getElementById('list');
+            if (!res.success || !res.list.length) {
+                box.innerHTML = '<p style="color:#999;text-align:center;padding:20px;">暫無相關運單</p>';
+                return;
+            }
+            box.innerHTML = res.list.map(o => `
+                <div class="order-card">
+                    ${renderDetail(o)}
+                </div>
+            `).join('');
+        }
+        loadList();
     </script>
 </body>
 </html>

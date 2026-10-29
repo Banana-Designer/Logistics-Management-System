@@ -64,6 +64,13 @@ try {
     $stmt->execute([$username, $hashed, $email]);
 
     echo json_encode(['success' => true, 'message' => '註冊成功']);
+    require_once 'send_message.php';
+    
+    // 取得剛完成的 user id
+    $stmt = $pdo->prepare("SELECT id FROM users WHERE email = ?");
+    $stmt->execute([$email]);
+    $uid = $stmt->fetchColumn();
+    sendMessage($pdo, $uid, 'service', '服務通知', '歡迎使用物流管理系統^_^！');
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => '伺服器錯誤：' . $e->getMessage()]);

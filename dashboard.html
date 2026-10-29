@@ -9,10 +9,14 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>首頁</h1>
-            <div class="user-info">
+            <h1>首頁 - 物流管理系統</h1>
+            <div class="user-info" style="display:flex;align-items:center;gap:10px;">
+                <a href="messages.html" id="msgBtn" style="position:relative;text-decoration:none;font-size:22px;">
+                    🔔
+                    <span id="msgDot" style="display:none;position:absolute;top:-2px;right:-4px;width:8px;height:8px;background:#ff4d4f;border-radius:50%;"></span>
+                </a>
                 <span id="userName"></span>
-                <button class="btn btn-secondary" style="width:auto;padding:6px 12px;margin-left:10px;font-size:13px;" onclick="logout()">登出</button>
+                <button class="btn btn-secondary" style="width:auto;padding:6px 12px;font-size:13px;" onclick="logout()">登出</button>
             </div>
         </div>
 
@@ -24,6 +28,7 @@
                 <a href="address_book.html" class="menu-item"><span>📍</span>地址簿</a>
                 <a href="email_book.html" class="menu-item"><span>📧</span>電郵簿</a>
                 <a href="account.html" class="menu-item"><span>👤</span>帳戶資訊</a>
+                <a href="admin_orders.html" class="menu-item" id="adminMenu" style="display:none;"><span>🛠️</span>管理快件</a>
             </div>
         </div>
     </div>
@@ -33,6 +38,23 @@
         requireLogin();
         const user = getUser();
         document.getElementById('userName').innerText = user.username || '';
+        if (user.email === 'admin@test.com') {
+            document.getElementById('adminMenu').style.display = 'block';
+        }
+        // 檢查未讀訊息
+        API.get('api/get_messages.php?user_id=' + user.id + '&unread=1').then(res => {
+            if (res.success && res.count > 0) {
+                document.getElementById('msgDot').style.display = 'block';
+            }
+        });
+
+        // admin 顯示管理快件
+        if (user.email === 'admin@test.com') {
+            const el = document.getElementById('adminMenu');
+            if (el) el.style.display = 'block';
+        }
+
+        API.get('api/check_version.php?user_id=' + user.id);
     </script>
 </body>
 </html>

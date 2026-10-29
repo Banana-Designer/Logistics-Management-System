@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>支付 - 物流管理系統</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .pay-method {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 16px;
+            margin: 12px 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .pay-method.selected { border-color: #1677ff; background: #f0f7ff; }
+        .pay-method input { width: auto; }
+        .fee { font-size: 22px; font-weight: 700; color: #1677ff; margin: 16px 0; }
+        .success-box { display: none; text-align: center; padding: 30px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card" id="payCard">
+            <h1>確認支付</h1>
+            <p class="subtitle">請選擇支付方式</p>
+
+            <div class="fee">應付金額：HK$ <span id="amount">0.00</span></div>
+
+            <div class="pay-method selected" onclick="selectPay(this, 'wechat')">
+                <input type="radio" name="pay" value="wechat" checked>
+                <img src="./img/wechat.png" alt="WeChat" style="width:28px;height:28px;">
+                <span>微信支付</span>
+            </div>
+            <div class="pay-method" onclick="selectPay(this, 'alipay')">
+                <input type="radio" name="pay" value="alipay">
+                <img src="./img/alipay.png" alt="Alipay" style="width:28px;height:28px;">
+                <span>支付寶</span>
+            </div>
+
+            <button class="btn" style="margin-top:20px;" onclick="confirmPay()">確認支付</button>
+            <a href="create.html" class="link">返回修改</a>
+        </div>
+
+        <div class="card success-box" id="successBox">
+            <h1 style="color:#52c41a;">支付成功</h1>
+            <p style="margin:16px 0;">運單號：<strong id="trackingNo"></strong></p>
+            <a href="dashboard.html" class="btn" style="display:inline-block;width:auto;padding:12px 24px;">返回首頁</a>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        requireLogin();
+        const orderData = JSON.parse(sessionStorage.getItem('pending_order') || 'null');
+        if (!orderData) {
+            location.href = 'create.html';
+        }
+        document.getElementById('amount').innerText = Number(orderData.total_fee).toFixed(2);
+
+        function selectPay(el, value) {
+            document.querySelectorAll('.pay-method').forEach(e => e.classList.remove('selected'));
+            el.classList.add('selected');
+            el.querySelector('input').checked = true;
+        }
+
+        async function confirmPay() {
+            const res = await API.post('api/create_order.php', orderData);
+            if (res.success) {
+                sessionStorage.removeItem('pending_order');
+                sessionStorage.removeItem('create_form_data');
+                document.getElementById('payCard').style.display = 'none';
+                document.getElementById('successBox').style.display = 'block';
+                document.getElementById('trackingNo').innerText = res.tracking_no;
+            } else {
+                alert(res.message || '下單失敗');
+            }
+        }
+    </script>
+</body>
+</html>
