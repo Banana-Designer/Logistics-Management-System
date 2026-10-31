@@ -4,31 +4,174 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>首頁 - 物流管理系統</title>
-    <link rel="stylesheet" href="css/style.css">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-gradient: linear-gradient(135deg, #f0f4ff 0%, #e0e7ff 100%);
+            --text-main: #1f2937;
+            --text-sub: #6b7280;
+            --border-color: #e5e7eb;
+            --card-bg: #ffffff;
+            --radius: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-main);
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 520px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 0 4px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: 0.5px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 6px 12px;
+            border-radius: 20px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+            border: 1px solid var(--border-color);
+        }
+
+        #userName {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--primary);
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 36px 32px;
+            border-radius: var(--radius);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .welcome-text {
+            font-size: 15px;
+            color: var(--text-sub);
+            margin-bottom: 24px;
+            font-weight: 500;
+        }
+
+        .menu {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            background: #f9fafb;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--text-main);
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .menu-item span {
+            font-size: 20px;
+            margin-right: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .menu-item:hover {
+            background: #ffffff;
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px -3px rgba(37, 99, 235, 0.1);
+        }
+
+        .menu-item:last-child:nth-child(odd) {
+            grid-column: span 2;
+        }
+
+
+        .btn {
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.1s ease;
+            font-weight: 600;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #4b5563;
+            font-size: 13px;
+            padding: 6px 12px;
+            margin-left: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+            color: #1f2937;
+        }
+    </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
-            <h1>首頁 - 物流管理系統</h1>
-            <div class="user-info" style="display:flex;align-items:center;gap:10px;">
-                <a href="messages.html" id="msgBtn" style="position:relative;text-decoration:none;font-size:22px;">
-                    🔔
-                    <span id="msgDot" style="display:none;position:absolute;top:-2px;right:-4px;width:8px;height:8px;background:#ff4d4f;border-radius:50%;"></span>
-                </a>
-                <span id="userName"></span>
-                <button class="btn btn-secondary" style="width:auto;padding:6px 12px;font-size:13px;" onclick="logout()">登出</button>
+            <h1>首頁</h1>
+            <div class="user-info">
+                <span>👤 <span id="userName"></span></span>
+                <button class="btn btn-secondary" onclick="logout()">登出</button>
             </div>
         </div>
 
         <div class="card">
-            <p style="margin-bottom: 16px;">歡迎使用物流管理系統</p>
+            <p class="welcome-text">歡迎使用物流管理系統，請選擇您需要的功能：</p>
             <div class="menu">
                 <a href="create.html" class="menu-item"><span>📦</span>我要寄件</a>
                 <a href="track.html" class="menu-item"><span>🔍</span>查詢運單</a>
                 <a href="address_book.html" class="menu-item"><span>📍</span>地址簿</a>
                 <a href="email_book.html" class="menu-item"><span>📧</span>電郵簿</a>
-                <a href="account.html" class="menu-item"><span>👤</span>帳戶資訊</a>
-                <a href="admin_orders.html" class="menu-item" id="adminMenu" style="display:none;"><span>🛠️</span>管理快件</a>
+                <a href="account.html" class="menu-item"><span>⚙️</span>帳戶資訊</a>
             </div>
         </div>
     </div>
@@ -37,24 +180,7 @@
     <script>
         requireLogin();
         const user = getUser();
-        document.getElementById('userName').innerText = user.username || '';
-        if (user.email === 'admin@test.com') {
-            document.getElementById('adminMenu').style.display = 'block';
-        }
-        // 檢查未讀訊息
-        API.get('api/get_messages.php?user_id=' + user.id + '&unread=1').then(res => {
-            if (res.success && res.count > 0) {
-                document.getElementById('msgDot').style.display = 'block';
-            }
-        });
-
-        // admin 顯示管理快件
-        if (user.email === 'admin@test.com') {
-            const el = document.getElementById('adminMenu');
-            if (el) el.style.display = 'block';
-        }
-
-        API.get('api/check_version.php?user_id=' + user.id);
+        document.getElementById('userName').innerText = user.username || '使用者';
     </script>
 </body>
 </html>

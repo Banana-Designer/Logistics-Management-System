@@ -4,32 +4,187 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>註冊 - 物流管理系統</title>
-    <link rel="stylesheet" href="css/style.css">
     <style>
-        .error-msg {
-            color: #ff4d4f;
-            font-size: 14px;
-            margin-top: 8px;
-            display: none;
-            white-space: pre-line; /* 讓換行生效 */
-            background: #fff2f0;
-            padding: 10px 12px;
-            border-radius: 8px;
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-gradient: linear-gradient(135deg, #f0f4ff 0%, #e0e7ff 100%);
+            --text-main: #1f2937;
+            --text-sub: #6b7280;
+            --border-color: #e5e7eb;
+            --error-color: #ef4444;
+            --success-color: #10b981;
+            --radius: 12px;
         }
-        .debug-code {
-            background: #fff7e6;
-            color: #d46b08;
-            padding: 10px;
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-main);
+            padding: 20px 0;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 440px;
+            padding: 20px;
+        }
+
+        .card {
+            background: #ffffff;
+            padding: 40px 32px;
+            border-radius: var(--radius);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 8px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: var(--text-sub);
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #374151;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
             border-radius: 8px;
-            margin-top: 12px;
-            display: none;
             font-size: 15px;
+            color: var(--text-main);
+            outline: none;
+            transition: all 0.2s ease;
+            background: #fafafa;
         }
-        .success-msg {
-            color: #52c41a;
-            font-size: 14px;
+
+        .form-group input:focus {
+            background: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.1s ease;
             margin-top: 6px;
+        }
+
+        .btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn:active {
+            transform: scale(0.99);
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+            font-size: 14px;
+            font-weight: 500;
+            margin-top: 8px;
+            border: 1px solid var(--border-color);
+            width: 100%;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .error-msg {
+            color: var(--error-color);
+            font-size: 13px;
+            margin-top: 10px;
+            margin-bottom: 10px;
             display: none;
+            white-space: pre-line;
+            background: #fef2f2;
+            border: 1px solid #fee2e2;
+            padding: 10px 14px;
+            border-radius: 8px;
+            line-height: 1.5;
+        }
+
+        .debug-code {
+            background: #fffbeb;
+            color: #b45309;
+            border: 1px solid #fde68a;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-top: 10px;
+            margin-bottom: 10px;
+            display: none;
+            font-size: 14px;
+        }
+
+        .success-msg {
+            color: #065f46;
+            background: #ecfdf5;
+            border: 1px solid #d1fae5;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-top: 10px;
+            margin-bottom: 10px;
+            display: none;
+            text-align: center;
+        }
+
+        /* 底部返回登入連結 */
+        .footer-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 13px;
+        }
+
+        .link {
+            color: var(--primary);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .link:hover {
+            text-decoration: underline;
+            color: var(--primary-hover);
         }
     </style>
 </head>
@@ -37,7 +192,7 @@
     <div class="container">
         <div class="card">
             <h1>註冊帳號</h1>
-            <p class="subtitle">請填寫以下資料完成註冊</p>
+            <p class="subtitle">請填寫以下資料完成系統註冊</p>
 
             <div class="form-group">
                 <label>帳戶名</label>
@@ -52,13 +207,13 @@
                 <input type="password" id="confirm" placeholder="請再次輸入密碼">
             </div>
             <div class="form-group">
-                <label>電郵</label>
-                <input type="email" id="email" placeholder="請輸入電郵">
+                <label>電郵地址</label>
+                <input type="email" id="email" placeholder="name@example.com">
             </div>
             <div class="form-group">
                 <label>驗證碼</label>
-                <input type="text" id="code" placeholder="請輸入驗證碼">
-                <button class="btn btn-secondary" style="margin-top:8px;" onclick="sendRegisterCode()">發送驗證碼</button>
+                <input type="text" id="code" placeholder="請輸入 6 位驗證碼">
+                <button class="btn btn-secondary" onclick="sendRegisterCode()">發送驗證碼</button>
             </div>
 
             <div id="debug-register" class="debug-code"></div>
@@ -66,7 +221,10 @@
             <div id="success" class="success-msg"></div>
 
             <button class="btn" onclick="register()">完成註冊</button>
-            <a href="login.html" class="link">已有帳號？返回登入</a>
+            
+            <div class="footer-link">
+                <a href="login.html" class="link">已有帳號？返回登入</a>
+            </div>
         </div>
     </div>
 
@@ -81,8 +239,6 @@
         function hideError() {
             document.getElementById('error').style.display = 'none';
         }
-
-        // 密碼強度檢查函式
         function checkPasswordStrength(password) {
             if (password.length < 8) return false;
             if (!/[A-Z]/.test(password)) return false;
@@ -99,7 +255,7 @@
             const debugBox = document.getElementById('debug-register');
 
             if (!email.includes('@')) {
-                showError('電郵格式錯誤');
+                showError('請輸入正確的電郵格式');
                 return;
             }
 
@@ -122,21 +278,20 @@
             const email    = document.getElementById('email').value.trim();
             const code     = document.getElementById('code').value.trim();
 
-            // 前端先檢查
             if (!username || !password || !confirm || !email || !code) {
                 showError('請填寫完整資料');
                 return;
             }
             if (password !== confirm) {
-                showError('兩次輸入不相同');
+                showError('兩次輸入的密碼不相同');
                 return;
             }
             if (!email.includes('@')) {
-                showError('電郵格式錯誤');
+                showError('請輸入正確的電郵格式');
                 return;
             }
             if (!checkPasswordStrength(password)) {
-                showError("1. 8個字元或以上\n2. A-Z 至少一個\n3. a-z 至少一個\n4. 0-9 至少一個\n5. !, @, #, $, *, _ 至少一個");
+                showError("密碼強度不足，須符合以下條件：\n1. 長度達 8 個字元或以上\n2. 包含至少一個大寫字母 (A-Z)\n3. 包含至少一個小寫字母 (a-z)\n4. 包含至少數字 (0-9)\n5. 包含至少一個特殊符號 (!, @, #, $, *, _)");
                 return;
             }
 
@@ -145,8 +300,9 @@
             });
 
             if (res.success) {
-                document.getElementById('success').style.display = 'block';
-                document.getElementById('success').innerText = '註冊成功！即將跳轉登入頁...';
+                const successEl = document.getElementById('success');
+                successEl.style.display = 'block';
+                successEl.innerText = '註冊成功！即將跳轉至登入頁...';
                 setTimeout(() => window.location.href = 'login.html', 1500);
             } else {
                 showError(res.message || '註冊失敗');
