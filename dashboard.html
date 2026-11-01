@@ -37,7 +37,7 @@
             width: 100%;
             max-width: 520px;
         }
-        
+
         .header {
             display: flex;
             justify-content: space-between;
@@ -61,6 +61,7 @@
             border-radius: 20px;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
             border: 1px solid var(--border-color);
+            gap: 8px;
         }
 
         #userName {
@@ -69,12 +70,29 @@
             color: var(--primary);
         }
 
+        .msg-btn {
+            position: relative;
+            text-decoration: none;
+            font-size: 18px;
+            line-height: 1;
+        }
+
+        .msg-dot {
+            display: none;
+            position: absolute;
+            top: -2px;
+            right: -4px;
+            width: 8px;
+            height: 8px;
+            background: #ef4444;
+            border-radius: 50%;
+        }
+
         .card {
             background: var(--card-bg);
             padding: 36px 32px;
             border-radius: var(--radius);
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
-            transition: all 0.3s ease;
         }
 
         .welcome-text {
@@ -121,11 +139,6 @@
             box-shadow: 0 6px 15px -3px rgba(37, 99, 235, 0.1);
         }
 
-        .menu-item:last-child:nth-child(odd) {
-            grid-column: span 2;
-        }
-
-
         .btn {
             border: none;
             border-radius: 8px;
@@ -143,7 +156,6 @@
             color: #4b5563;
             font-size: 13px;
             padding: 6px 12px;
-            margin-left: 10px;
             border: 1px solid var(--border-color);
             border-radius: 6px;
         }
@@ -159,6 +171,10 @@
         <div class="header">
             <h1>首頁</h1>
             <div class="user-info">
+                <a href="messages.html" class="msg-btn" title="訊息中心">
+                    🔔
+                    <span class="msg-dot" id="msgDot"></span>
+                </a>
                 <span>👤 <span id="userName"></span></span>
                 <button class="btn btn-secondary" onclick="logout()">登出</button>
             </div>
@@ -172,6 +188,10 @@
                 <a href="address_book.html" class="menu-item"><span>📍</span>地址簿</a>
                 <a href="email_book.html" class="menu-item"><span>📧</span>電郵簿</a>
                 <a href="account.html" class="menu-item"><span>⚙️</span>帳戶資訊</a>
+                <!-- 僅管理員顯示 -->
+                <a href="admin_orders.html" class="menu-item" id="adminMenu" style="display:none;">
+                    <span>🛠️</span>管理快件
+                </a>
             </div>
         </div>
     </div>
@@ -181,6 +201,21 @@
         requireLogin();
         const user = getUser();
         document.getElementById('userName').innerText = user.username || '使用者';
+
+        // 管理員才顯示「管理快件」
+        if (user.email === 'admin@test.com') {
+            document.getElementById('adminMenu').style.display = 'flex';
+        }
+
+        // 未讀訊息紅點
+        API.get('api/get_messages.php?user_id=' + user.id + '&unread=1').then(res => {
+            if (res.success && res.count > 0) {
+                document.getElementById('msgDot').style.display = 'block';
+            }
+        }).catch(() => {});
+
+        // 版本檢查（可選）
+        API.get('api/check_version.php?user_id=' + user.id).catch(() => {});
     </script>
 </body>
 </html>
