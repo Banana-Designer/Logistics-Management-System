@@ -71,28 +71,28 @@
 </head>
 <body>
     <div class="container">
-        <h1>建立運單</h1>
-        <p class="subtitle">第一步：填寫寄件人與收件人資料</p>
+        <h1 data-i18n="create.title">建立運單</h1>
+        <p class="subtitle" data-i18n="create.illustrate">第一步：填寫寄件人與收件人資料</p>
 
         <div class="two-col">
             <!-- 寄件人 -->
             <div class="col">
                 <h2>
-                    <span>寄件人資料</span>
-                    <button type="button" onclick="openAddressBook('sender')">地址簿</button>
+                    <span data-i18n="create.sender">寄件人資料</span>
+                    <button type="button" data-i18n="create.addressbook" onclick="openAddressBook('sender')">地址簿</button>
                 </h2>
-                <div class="form-group"><label>姓名</label><input type="text" id="sender_name"></div>
+                <div class="form-group"><label data-i18n="create.name">姓名</label><input type="text" id="sender_name"></div>
                 <div class="form-group">
-                    <label>區域</label>
+                    <label data-i18n="create.area">區域</label>
                     <div class="region-row">
                         <select id="sender_region1" onchange="loadRegion('sender',2)"></select>
                         <select id="sender_region2" onchange="loadRegion('sender',3)"></select>
                         <select id="sender_region3"></select>
                     </div>
                 </div>
-                <div class="form-group"><label>地址（街道、房號...）</label><input type="text" id="sender_address"></div>
+                <div class="form-group"><label data-i18n="create.address">地址（街道、房號...）</label><input type="text" id="sender_address"></div>
                 <div class="form-group">
-                    <label>區號 / 電話</label>
+                    <label data-i18n="create.phone">區號 / 電話</label>
                     <div class="phone-row">
                         <select id="sender_area_code">
                             <option value="+852">+852</option>
@@ -102,28 +102,28 @@
                         <input type="text" id="sender_phone" placeholder="電話號碼">
                     </div>
                 </div>
-                <div class="form-group"><label>電郵（登入電郵）</label><input type="email" id="sender_email" class="readonly" readonly></div>
-                <div class="form-group"><label>公司名稱（選填）</label><input type="text" id="sender_company"></div>
+                <div class="form-group"><label data-i18n="create.email">電郵</label><input type="email" id="sender_email" class="readonly" readonly></div>
+                <div class="form-group"><label data-i18n="create.company">公司名稱（選填）</label><input type="text" id="sender_company"></div>
             </div>
 
             <!-- 收件人 -->
             <div class="col">
                 <h2>
-                    <span>收件人資料</span>
-                    <button type="button" onclick="openAddressBook('receiver')">地址簿</button>
+                    <span data-i18n="create.recipient">收件人資料</span>
+                    <button type="button" data-i18n="create.addressbook" onclick="openAddressBook('receiver')">地址簿</button>
                 </h2>
-                <div class="form-group"><label>姓名</label><input type="text" id="receiver_name"></div>
+                <div class="form-group"><label data-i18n="create.name">姓名</label><input type="text" id="receiver_name"></div>
                 <div class="form-group">
-                    <label>區域</label>
+                    <label data-i18n="create.area">區域</label>
                     <div class="region-row">
                         <select id="receiver_region1" onchange="loadRegion('receiver',2)"></select>
                         <select id="receiver_region2" onchange="loadRegion('receiver',3)"></select>
                         <select id="receiver_region3"></select>
                     </div>
                 </div>
-                <div class="form-group"><label>地址（街道、房號...）</label><input type="text" id="receiver_address"></div>
+                <div class="form-group"><label data-i18n="create.address">地址（街道、房號...）</label><input type="text" id="receiver_address"></div>
                 <div class="form-group">
-                    <label>區號 / 電話</label>
+                    <label data-i18n="create.phone">區號 / 電話</label>
                     <div class="phone-row">
                         <select id="receiver_area_code">
                             <option value="+852">+852</option>
@@ -133,14 +133,14 @@
                         <input type="text" id="receiver_phone" placeholder="電話號碼">
                     </div>
                 </div>
-                <div class="form-group"><label>電郵</label><input type="email" id="receiver_email"></div>
-                <div class="form-group"><label>公司名稱（選填）</label><input type="text" id="receiver_company"></div>
+                <div class="form-group"><label data-i18n="create.email">電郵</label><input type="email" id="receiver_email"></div>
+                <div class="form-group"><label data-i18n="create.company">公司名稱（選填）</label><input type="text" id="receiver_company"></div>
             </div>
         </div>
 
         <div id="error" class="error-msg"></div>
-        <button class="btn" onclick="goNext()">下一步：運送選項與計費</button>
-        <a href="dashboard.html" class="link" onclick="sessionStorage.removeItem('create_form_data')">返回首頁</a>
+        <button class="btn" data-i18n="btn.create_next" onclick="goNext()">下一步：運送選項與計費</button>
+        <a href="dashboard.html" class="link" data-i18n="btn.back" onclick="sessionStorage.removeItem('create_form_data')">返回首頁</a>
     </div>
 
     <script src="js/main.js"></script>

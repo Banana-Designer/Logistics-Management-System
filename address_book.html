@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>地址簿</title>
+    <title data-i18n="address_book.title">地址簿</title>
     <link rel="stylesheet" href="css/style.css">
     <style>
         .addr-card {
@@ -20,18 +20,18 @@
         .default-tag { background: #e6f4ff; color: #1677ff; font-size: 12px; padding: 2px 8px; border-radius: 10px; margin-left: 8px; }
     </style>
 </head>
-<body>
+<body>  
     <div class="container">
         <div class="header">
-            <h1>地址簿</h1>
+            <h1 data-i18n="address_book.title">地址簿</h1>
                 <div class="user-info">
-                    <a href="dashboard.html" class="btn btn-secondary" style="width:auto;padding:6px 12px;font-size:13px;text-decoration:none;">返回首頁</a>
+                    <a href="dashboard.html" class="btn btn-secondary" style="width:auto;padding:6px 12px;font-size:13px;text-decoration:none;" data-i18n="btn.back">返回首頁</a>
                 </div>
-            <button class="btn" style="width:auto;padding:8px 14px;font-size:14px;" onclick="location.href='address_form.html'">新增地址</button>
+            <button class="btn" style="width:auto;padding:8px 14px;font-size:14px;" onclick="location.href='address_form.html'" data-i18n="address_book.add_address">新增地址</button>
         </div>
 
         <div id="list"></div>
-        <a href="dashboard.html" class="link">返回首頁</a>
+        <a href="dashboard.html" class="link" data-i18n="btn.back">返回首頁</a>
     </div>
 
     <script src="js/main.js"></script>
@@ -57,7 +57,7 @@
                 <div class="addr-card">
                     <div class="name">
                         ${item.name}
-                        ${item.is_default == 1 ? '<span class="default-tag">預設</span>' : ''}
+                        ${item.is_default == 1 ? `<span class="default-tag" data-i18n="address_book.default">${t('address_book.default')}</span>` : ''}
                     </div>
                     <div>${item.area_code} ${item.phone}</div>
                     <div>${item.email || ''}</div>
@@ -65,10 +65,10 @@
                     <div>${item.address}</div>
                     ${item.company ? `<div>公司：${item.company}</div>` : ''}
                     <div class="addr-actions">
-                        ${selectMode ? `<button class="btn" onclick='selectAddr(${JSON.stringify(item)})'>選擇此地址</button>` : ''}
-                        ${item.email === user.email ? `<button class="btn btn-secondary" onclick="setDefault(${item.id})">設為預設</button>` : ''}
-                        <button class="btn btn-secondary" onclick="location.href='address_form.html?id=${item.id}'">編輯</button>
-                        <button class="btn btn-secondary" onclick="delAddr(${item.id})">刪除</button>
+                        ${selectMode ? `<button class="btn" data-i18n="address_book.select" onclick='selectAddr(${JSON.stringify(item)})'>${t('address_book.select')}</button>` : ''}
+                        ${item.email === user.email ? `<button class="btn btn-secondary" data-i18n="address_book.set" onclick="setDefault(${item.id})">${t('address_book.set')}</button>` : ''}
+                        <button class="btn btn-secondary" data-i18n="address_book.edit" onclick="location.href='address_form.html?id=${item.id}'">${t('address_book.edit')}</button>
+                        <button class="btn btn-secondary" data-i18n="address_book.delete" onclick="delAddr(${item.id})">${t('address_book.delete')}</button>
                     </div>
                 </div>
             `).join('');

@@ -184,36 +184,44 @@
     <div class="container">
         <!-- 帳戶基本資料卡片 -->
         <div class="card">
-            <h1>帳戶資訊</h1>
+            <h1 data-i18n="account.title">帳戶資訊</h1>
             <div class="info-row">
-                <span class="info-label">用戶名</span>
+                <span class="info-label" data-i18n="account.username">用戶名</span>
                 <span class="info-value" id="info-username">-</span>
             </div>
             <div class="info-row">
-                <span class="info-label">用戶 ID</span>
+                <span class="info-label" data-i18n="account.id">用戶 ID</span>
                 <span class="info-value" id="info-id">-</span>
             </div>
             <div class="info-row">
-                <span class="info-label">電郵地址</span>
+                <span class="info-label" data-i18n="account.email">電郵地址</span>
                 <span class="info-value" id="info-email">-</span>
             </div>
         </div>
 
         <div class="card">
-            <div class="card-title">帳戶設定</div>
-            <a href="change_username.html" class="setting-item">1. 修改用戶名</a>
-            <a href="change_password.html" class="setting-item">2. 修改密碼</a>
-            <a href="change_email.html" class="setting-item">3. 修改電郵</a>
+            <div class="card-title" data-i18n="account.settings">帳戶設定</div>
+            <a href="change_username.html" class="setting-item" data-i18n="account.change_username">修改用戶名</a>
+            <a href="change_password.html" class="setting-item" data-i18n="account.change_password">修改密碼</a>
+            <a href="change_email.html" class="setting-item" data-i18n="account.change_email">修改電郵</a>
         </div>
 
         <div class="footer-info">
-            <div>🌐 語言：繁體中文</div>
+            <div class="info-row">
+                <span class="info-label" data-i18n="account.language">🌐語言</span>
+                <span>
+                    <select id="langSelect" onchange="setLang(this.value)" style="padding:6px 10px;border-radius:6px;">
+                        <option value="zh">繁體中文</option>
+                        <option value="en">English</option>
+                    </select>
+                </span>
+            </div>  
             <div id="version-text" style="margin-top: 4px;">當前載入中...</div>
-            <button class="btn btn-secondary" style="margin-top: 14px;" onclick="logout()">登出系統</button>
+            <button class="btn btn-secondary" style="margin-top: 14px;" data-i18n="btn.logout" onclick="logout()">登出</button>
         </div>
 
         <div class="footer-nav">
-            <a href="dashboard.html" class="link">← 返回首頁</a>
+            <a href="dashboard.html" class="link" data-i18n="btn.back">← 返回首頁</a>
         </div>
     </div>
 
@@ -224,6 +232,9 @@
         document.getElementById('info-username').innerText = user.username || '';
         document.getElementById('info-id').innerText = user.id;
         document.getElementById('info-email').innerText = user.email;
+        document.getElementById('langSelect').value = getLang();
+        const sel = document.getElementById('langSelect');
+        if (sel) sel.value = getLang();
 
         fetch('version.txt')
             .then(r => r.text())

@@ -169,28 +169,28 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>首頁</h1>
+            <h1 data-i18n="home.title">首頁</h1>
             <div class="user-info">
                 <a href="messages.html" class="msg-btn" title="訊息中心">
                     🔔
                     <span class="msg-dot" id="msgDot"></span>
                 </a>
                 <span>👤 <span id="userName"></span></span>
-                <button class="btn btn-secondary" onclick="logout()">登出</button>
+                <button class="btn btn-secondary" data-i18n="btn.logout" onclick="logout()">登出</button>
             </div>
         </div>
 
         <div class="card">
-            <p class="welcome-text">歡迎使用物流管理系統，請選擇您需要的功能：</p>
+            <p class="welcome-text" data-i18n="home.welcome">歡迎使用物流管理系統，請選擇您需要的功能：</p>
             <div class="menu">
-                <a href="create.html" class="menu-item"><span>📦</span>我要寄件</a>
-                <a href="track.html" class="menu-item"><span>🔍</span>查詢運單</a>
-                <a href="address_book.html" class="menu-item"><span>📍</span>地址簿</a>
-                <a href="email_book.html" class="menu-item"><span>📧</span>電郵簿</a>
-                <a href="account.html" class="menu-item"><span>⚙️</span>帳戶資訊</a>
+                <a href="create.html" class="menu-item"><span>📦</span><span data-i18n="menu.create">我要寄件</span></a>
+                <a href="track.html" class="menu-item"><span>🔍</span><span data-i18n="menu.track">查詢運單</span></a>
+                <a href="address_book.html" class="menu-item"><span>📍</span><span data-i18n="menu.address">地址簿</span></a>
+                <a href="email_book.html" class="menu-item"><span>📧</span><span data-i18n="menu.email">電郵簿</span></a>
+                <a href="account.html" class="menu-item"><span>⚙️</span><span data-i18n="menu.account">帳戶資訊</span></a>
                 <!-- 僅管理員顯示 -->
                 <a href="admin_orders.html" class="menu-item" id="adminMenu" style="display:none;">
-                    <span>🛠️</span>管理快件
+                    <span>🛠️</span><span data-i18n="menu.admin">管理快件</span>
                 </a>
             </div>
         </div>

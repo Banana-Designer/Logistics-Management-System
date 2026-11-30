@@ -75,6 +75,15 @@
             }
         }
 
+        function checkPasswordStrength(password) {
+            if (password.length < 8) return false;
+            if (!/[A-Z]/.test(password)) return false;
+            if (!/[a-z]/.test(password)) return false;  
+            if (!/[0-9]/.test(password)) return false;
+            if (!/[!@#$*_]/.test(password)) return false;
+            if (/[^A-Za-z0-9!@#$*_]/.test(password)) return false;
+            return true;
+        }
         async function resetPassword() {
             hideError();
             const email    = document.getElementById('email').value.trim();
@@ -96,6 +105,10 @@
             }
             if (password !== confirm) {
                 showError('兩次輸入不相同');
+                return;
+            }
+            if (!checkPasswordStrength(password)) {
+                showError('密碼強度不足，須符合：\n1. 8個字元或以上\n2. A-Z 至少一個\n3. a-z 至少一個\n4. 0-9 至少一個\n5. !, @, #, $, *, _ 至少一個');
                 return;
             }
 

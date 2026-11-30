@@ -13,54 +13,52 @@
 <body>
     <div class="container">
         <div class="card">
-            <h1>地址信息</h1>
+            <h1 data-i18n="address_form.title">電郵簿</h1>
 
             <div class="form-group">
-                <label>姓名</label>
+                <label data-i18n="create.name">姓名</label>
                 <input type="text" id="name">
             </div>
 
             <div class="form-group">
-                <label>區域（三層選擇）</label>
+                <label data-i18n="create.area">區域</label>
                 <select id="region1" onchange="loadRegion2()"></select>
                 <select id="region2" onchange="loadRegion3()"></select>
                 <select id="region3"></select>
             </div>
 
             <div class="form-group">
-                <label>地址（街道、房號...）</label>
+                <label data-i18n="create.address">地址（街道、房號...）</label>
                 <input type="text" id="address" placeholder="例如：旺角道21號">
             </div>
 
             <div class="form-group">
-                <label>區號</label>
+                <label data-i18n="create.phone">區號 / 電話</label>
                 <select id="area_code">
                     <option value="+852">+852（香港）</option>
                     <option value="+853">+853（澳門）</option>
                     <option value="+86">+86（中國大陸）</option>
                 </select>
             </div>
-
             <div class="form-group">
-                <label>聯繫電話</label>
                 <input type="text" id="phone" placeholder="請輸入電話號碼">
             </div>
 
             <div class="form-group">
-                <label>電郵</label>
+                <label data-i18n="create.email">電郵</label>
                 <input type="email" id="email">
             </div>
 
             <div class="form-group">
-                <label>公司名稱（選填）</label>
+                <label data-i18n="create.company">公司名稱（選填）</label>
                 <input type="text" id="company">
             </div>
 
             <div id="error" class="error-msg"></div>
 
-            <button class="btn" onclick="save()">確定</button>
-            <button class="btn btn-secondary" onclick="clearForm()">清空</button>
-            <a href="address_book.html" class="link">返回地址簿</a>
+            <button class="btn" data-i18n="address_form.confirm" onclick="save()">確定</button>
+            <button class="btn btn-secondary" data-i18n="address_form.clear" onclick="clearForm()">清空</button>
+            <a href="address_book.html" data-i18n="address_form.back" class="link">返回地址簿</a>
         </div>
     </div>
 

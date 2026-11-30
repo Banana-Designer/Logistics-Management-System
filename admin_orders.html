@@ -117,9 +117,11 @@
                     <div>物品：${o.item_desc}　${o.shipping_type === 'cold' ? '冷運' : '快遞'}</div>
                     <div>建立：${o.created_at}</div>
                     <select onchange="updateStatus(${o.id}, this.value)">
-                        <option value="運送中" ${o.status === '運送中' ? 'selected' : ''}>運送中</option>
-                        <option value="派送中" ${o.status === '派送中' ? 'selected' : ''}>派送中</option>
-                        <option value="已簽收" ${o.status === '已簽收' ? 'selected' : ''}>已簽收</option>
+                        <option value="運送中" ${o.status==='運送中'?'selected':''}>運送中</option>
+                        <option value="派送中" ${o.status==='派送中'?'selected':''}>派送中</option>
+                        <option value="已簽收" ${o.status==='已簽收'?'selected':''}>已簽收</option>
+                        <option value="例外"   ${o.status==='例外'?'selected':''}>例外</option>
+                        <option value="取消"   ${o.status==='取消'?'selected':''}>取消</option>
                     </select>
                 </div>
             `).join('');

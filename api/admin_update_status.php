@@ -7,8 +7,8 @@ $data = json_decode(file_get_contents('php://input'), true);
 $id = intval($data['id'] ?? 0);
 $status = $data['status'] ?? '';
 
-if (!in_array($status, ['運送中','派送中','已簽收'])) {
-    echo json_encode(['success' => false]);
+if (!in_array($status, ['運送中','派送中','已簽收','例外','取消'], true)) {
+    echo json_encode(['success' => false, 'message' => 'Invalid status']);
     exit;
 }
 
